@@ -71,3 +71,7 @@ export interface StarterPromptIconProps {
 export interface RecommendedCardIconProps {
   icon: RecommendedCardIconName;
 }
+
+export interface EditorCategoryIconProps {
+  kind: "trigger" | "agent" | "action" | "condition";
+}
