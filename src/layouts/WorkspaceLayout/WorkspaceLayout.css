@@ -32,6 +32,11 @@
   scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
 }
 
+.workspace-scroll-region-bleed {
+  padding: 0;
+  overflow: hidden;
+}
+
 .workspace-scroll-region::-webkit-scrollbar {
   width: 8px;
 }
