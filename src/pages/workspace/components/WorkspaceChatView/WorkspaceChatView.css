@@ -1,0 +1,307 @@
+.workspace-chat-canvas {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.workspace-chat-center {
+  width: 100%;
+  max-width: 790px;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.workspace-chat-heading {
+  margin: 0 0 26px;
+  font-size: clamp(26px, 3vw, 33px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.workspace-composer-stack {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #131019;
+  overflow: hidden;
+}
+
+.workspace-composer-card {
+  padding: 16px 16px 12px;
+  background: var(--surface-input);
+}
+
+.workspace-textarea {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+
+.workspace-textarea::placeholder {
+  font-family: var(--font-sans);
+  color: var(--text-dim);
+}
+
+.workspace-composer-toolbar {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.workspace-toolbar-left,
+.workspace-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.workspace-plus-button {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(248, 250, 252, 0.8);
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.workspace-plus-button:hover {
+  border-color: var(--accent-lavender-border);
+  color: #ffffff;
+}
+
+.workspace-selector-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: rgba(248, 250, 252, 0.86);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.workspace-selector-pill:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.workspace-caret {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.workspace-credits-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.workspace-submit-button {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--surface-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+.workspace-submit-button:hover {
+  opacity: 0.9;
+}
+
+.workspace-composer-footer {
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-faint);
+  background: #0f0c14;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.workspace-starter-chips {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.workspace-starter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(248, 250, 252, 0.8);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.workspace-starter-chip:hover {
+  border-color: var(--accent-lavender-border);
+  background: var(--accent-lavender-soft);
+  color: #ffffff;
+}
+
+.workspace-output-card {
+  width: 100%;
+  margin-top: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(196, 125, 255, 0.35);
+  background: rgba(16, 12, 24, 0.96);
+  padding: 12px 14px;
+}
+
+.workspace-output-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.workspace-output-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.workspace-output-code {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--accent-code);
+  overflow-x: auto;
+}
+
+.workspace-recommended-block {
+  width: 100%;
+  margin-top: 40px;
+}
+
+.workspace-recommended-heading {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(248, 250, 252, 0.9);
+}
+
+.workspace-recommended-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.workspace-recommended-card {
+  min-height: 162px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-card-soft);
+  color: var(--text-primary);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.workspace-recommended-card:hover {
+  border-color: var(--accent-lavender-border);
+  background: var(--surface-card-hover);
+}
+
+.workspace-recommended-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(248, 250, 252, 0.85);
+}
+
+.workspace-card-icon-box {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(248, 250, 252, 0.84);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workspace-recommended-body {
+  margin: 14px 0 14px;
+}
+
+.workspace-recommended-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.workspace-recommended-description {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: rgba(248, 250, 252, 0.56);
+}
+
+.workspace-recommended-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: rgba(248, 250, 252, 0.48);
+}
+
+@media (max-width: 960px) {
+  .workspace-recommended-grid {
+    grid-template-columns: 1fr;
+  }
+}
