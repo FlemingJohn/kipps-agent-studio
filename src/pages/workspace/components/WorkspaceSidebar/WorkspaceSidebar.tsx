@@ -5,6 +5,7 @@ import {
 import { KippsMark } from "../../../../icons/brand/KippsMark";
 import { FilterBarsIcon, SearchIcon } from "../../../../icons/ui/GeneralIcons";
 import {
+  ChatModeIcon,
   FooterUtilityIcon,
   SidebarCollapseIcon,
   SidebarNavIcon,
@@ -56,7 +57,7 @@ export function WorkspaceSidebar({
             title="Search templates"
             onClick={onTriggerSearch}
           >
-            <SearchIcon size={15} />
+            <SearchIcon size={16} />
           </button>
         </div>
       </div>
@@ -70,7 +71,7 @@ export function WorkspaceSidebar({
           className={mode === "chat" ? "sidebar-mode-tab sidebar-mode-tab-active" : "sidebar-mode-tab"}
           onClick={() => onSwitchMode("chat")}
         >
-          {isCollapsed ? <SidebarNavIcon id="new-chat" /> : "Chat"}
+          {isCollapsed ? <ChatModeIcon /> : "Chat"}
         </button>
         <button
           type="button"
