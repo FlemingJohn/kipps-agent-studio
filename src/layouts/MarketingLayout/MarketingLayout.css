@@ -1,0 +1,136 @@
+.studio-page {
+  position: relative;
+  min-height: 100vh;
+  background: var(--surface-base);
+  overflow-x: hidden;
+}
+
+.hero-stage {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 88% 58% at 20% 12%, rgba(88, 40, 145, 0.56), transparent 64%),
+    radial-gradient(ellipse 72% 54% at 80% 16%, rgba(164, 102, 226, 0.36), transparent 65%),
+    radial-gradient(ellipse 84% 52% at 54% 62%, rgba(138, 78, 198, 0.38), transparent 68%),
+    linear-gradient(128deg, #130b20 0%, #2d174a 32%, #110a1c 58%, #3c1f63 80%, #09070d 100%);
+  overflow: hidden;
+}
+
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(9, 7, 13, 0.14) 0%, rgba(9, 7, 13, 0) 34%, rgba(9, 7, 13, 0.68) 82%, #09070d 100%);
+}
+
+.hero-dots-left,
+.hero-dots-right {
+  position: absolute;
+  top: 22%;
+  width: 240px;
+  height: 340px;
+  pointer-events: none;
+  opacity: 0.28;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.42) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.hero-dots-left {
+  left: 3%;
+  mask-image: radial-gradient(circle at center, black 25%, transparent 75%);
+}
+
+.hero-dots-right {
+  right: 3%;
+  mask-image: radial-gradient(circle at center, black 25%, transparent 75%);
+}
+
+.wireframe-card {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  width: 176px;
+  background: rgba(14, 10, 22, 0.28);
+}
+
+.wireframe-card-left {
+  left: 24px;
+  top: 32%;
+}
+
+.wireframe-card-bottom-left {
+  left: -18px;
+  bottom: 18%;
+}
+
+.wireframe-card-right {
+  right: -12px;
+  top: 32%;
+}
+
+.wireframe-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.wireframe-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(196, 125, 255, 0.35);
+}
+
+.wireframe-connector-left {
+  position: absolute;
+  left: 100%;
+  top: 52%;
+  width: 44px;
+  height: 34px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.wireframe-connector-right {
+  position: absolute;
+  right: 100%;
+  top: 62%;
+  width: 42px;
+  height: 44px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.wireframe-line {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-bottom: 8px;
+}
+
+.wireframe-line-short {
+  width: 55%;
+}
+
+.wireframe-line-medium {
+  width: 78%;
+}
+
+.wireframe-line-last {
+  width: 42%;
+  margin-bottom: 0;
+}
+
+@media (max-width: 960px) {
+  .wireframe-card,
+  .hero-dots-left,
+  .hero-dots-right {
+    display: none;
+  }
+}
