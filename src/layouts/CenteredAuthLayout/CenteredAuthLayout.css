@@ -1,0 +1,100 @@
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px 64px;
+  overflow: hidden;
+}
+
+.auth-matrix-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, rgba(0, 0, 0, 0.88), transparent 100%);
+}
+
+.auth-matrix-cell {
+  position: absolute;
+  border-radius: 2px;
+  background: rgba(196, 125, 255, 0.16);
+}
+
+.auth-matrix-cell-one {
+  left: 17.5%;
+  top: 7.5%;
+  width: 5px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.auth-matrix-cell-two {
+  left: 7%;
+  bottom: 24%;
+  width: 10px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.auth-matrix-cell-three {
+  right: 26%;
+  bottom: 10%;
+  width: 4px;
+  height: 4px;
+  background: rgba(196, 125, 255, 0.35);
+}
+
+.auth-back-button {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  z-index: 2;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-back-button:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.auth-center-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 312px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.auth-legal-footer {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(248, 250, 252, 0.45);
+}
+
+.auth-legal-footer a {
+  color: rgba(248, 250, 252, 0.78);
+}
