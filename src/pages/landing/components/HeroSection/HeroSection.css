@@ -1,0 +1,212 @@
+.hero-main {
+  position: relative;
+  z-index: 10;
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 36px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.announcement-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(16, 10, 26, 0.48);
+  color: rgba(248, 250, 252, 0.92);
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  backdrop-filter: blur(10px);
+}
+
+.announcement-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f0a18;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hero-headline {
+  margin: 0;
+  font-size: clamp(46px, 6.2vw, 70px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.prompt-shell {
+  width: 100%;
+  max-width: 650px;
+  margin-top: 34px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(11, 9, 15, 0.94);
+  padding: 18px 18px 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.prompt-shell:focus-within {
+  border-color: var(--accent-lavender-border);
+}
+
+.prompt-textarea {
+  width: 100%;
+  min-height: 58px;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.prompt-textarea::placeholder {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  letter-spacing: 0.01em;
+  color: rgba(248, 250, 252, 0.46);
+}
+
+.prompt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.prompt-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(248, 250, 252, 0.78);
+  font-size: 11px;
+}
+
+.prompt-submit {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.prompt-submit:hover {
+  background: rgba(196, 125, 255, 0.28);
+  border-color: rgba(196, 125, 255, 0.55);
+  transform: translateY(-1px);
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.chip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-elevated);
+  color: rgba(248, 250, 252, 0.8);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip-button:hover,
+.chip-button-active {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: var(--accent-lavender-border);
+  color: #ffffff;
+}
+
+.blueprint-panel {
+  width: 100%;
+  max-width: 650px;
+  margin-top: 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(196, 125, 255, 0.36);
+  background: rgba(12, 9, 17, 0.94);
+  padding: 18px 20px;
+  text-align: left;
+  box-shadow: var(--shadow-card);
+}
+
+.blueprint-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.blueprint-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.blueprint-summary {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.blueprint-code {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--accent-code);
+  overflow-x: auto;
+}
+
+.blueprint-steps {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
