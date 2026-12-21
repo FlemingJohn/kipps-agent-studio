@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { resolvePipelineForTemplate } from "../../../data/workspace/workflowPipelinesData";
+import type { WorkflowPipelinePreset } from "../../../types/workflowEditor";
 import type {
   RecommendedWorkflowCard,
   WorkflowTemplateItem,
@@ -14,27 +16,44 @@ export function useStudioWorkspace(onOpenHelp: () => void) {
   const [creditsRemaining, setCreditsRemaining] = useState(35);
   const [recentItems, setRecentItems] = useState<WorkspaceRecentItem[]>([]);
   const [lastExecutionOutput, setLastExecutionOutput] = useState<string[] | null>(null);
+  const [activeEditorPipeline, setActiveEditorPipeline] = useState<WorkflowPipelinePreset | null>(null);
   const templateSearchRef = useRef<HTMLInputElement | null>(null);
 
   function handleSwitchMode(nextMode: WorkspaceMode): void {
     setMode(nextMode);
+    setActiveEditorPipeline(null);
     setActiveNavId(nextMode === "chat" ? "new-chat" : "templates");
+  }
+
+  function handleOpenNewWorkflow(): void {
+    setMode("workflows");
+    setActiveNavId("new-workflow");
+    setActiveEditorPipeline(
+      resolvePipelineForTemplate("custom-workflow", "Untitled Kipps workflow"),
+    );
   }
 
   function handleSelectNav(navId: string): void {
     setActiveNavId(navId);
     if (navId === "new-chat") {
       setMode("chat");
+      setActiveEditorPipeline(null);
       setPromptValue("");
       setLastExecutionOutput(null);
       return;
     }
-    if (navId === "templates" || navId === "new-workflow") {
+    if (navId === "new-workflow") {
+      handleOpenNewWorkflow();
+      return;
+    }
+    if (navId === "templates") {
       setMode("workflows");
+      setActiveEditorPipeline(null);
       return;
     }
     if (navId === "download-cli") {
       setMode("chat");
+      setActiveEditorPipeline(null);
       setLastExecutionOutput([
         "npm install -g @kipps/cli",
         "kipps auth login",
@@ -49,6 +68,7 @@ export function useStudioWorkspace(onOpenHelp: () => void) {
 
   function handleTriggerSearch(): void {
     setMode("workflows");
+    setActiveEditorPipeline(null);
     setActiveNavId("templates");
     setTimeout(() => {
       templateSearchRef.current?.focus();
@@ -85,36 +105,43 @@ export function useStudioWorkspace(onOpenHelp: () => void) {
   }
 
   function handleSelectTemplate(template: WorkflowTemplateItem): void {
+    setMode("workflows");
+    setActiveNavId("templates");
+    setActiveEditorPipeline(resolvePipelineForTemplate(template.id, template.title));
+  }
+
+  function handleSelectRecommended(card: RecommendedWorkflowCard): void {
+    setMode("workflows");
+    setActiveNavId("templates");
+    setActiveEditorPipeline(resolvePipelineForTemplate(card.id, card.title));
+  }
+
+  function handleBackToTemplates(): void {
+    setActiveEditorPipeline(null);
+    setActiveNavId("templates");
+  }
+
+  function handleSavePipeline(workflowTitle: string, workspaceName: string): void {
     const entryId = `${Date.now()}`;
     setRecentItems((previous) => [
       {
         id: entryId,
-        title: template.title,
+        title: workflowTitle,
         mode: "workflows",
-        subtitle: `${template.category} workflow`,
+        subtitle: `Saved · ${workspaceName}`,
       },
       ...previous,
-    ]);
-    setPromptValue(template.starterPrompt);
-    setMode("chat");
-    setActiveNavId("new-chat");
-    setLastExecutionOutput([
-      `workflow: ${template.title}`,
-      `category: ${template.category}`,
-      "prompt loaded into chat composer",
-    ]);
-  }
-
-  function handleSelectRecommended(card: RecommendedWorkflowCard): void {
-    setPromptValue(`Run workflow: ${card.title} — ${card.description}`);
-    setLastExecutionOutput([
-      `workflow: ${card.title}`,
-      `scope: ${card.footerLabel}`,
-      "prompt loaded -> press Enter or click submit to run",
     ]);
   }
 
   function handleSelectRecent(item: WorkspaceRecentItem): void {
+    if (item.mode === "workflows") {
+      setMode("workflows");
+      setActiveNavId("templates");
+      setActiveEditorPipeline(resolvePipelineForTemplate("custom-workflow", item.title));
+      return;
+    }
+    setActiveEditorPipeline(null);
     setPromptValue(item.title);
     setMode("chat");
     setActiveNavId("new-chat");
@@ -132,15 +159,19 @@ export function useStudioWorkspace(onOpenHelp: () => void) {
     creditsRemaining,
     recentItems,
     lastExecutionOutput,
+    activeEditorPipeline,
     templateSearchRef,
     setPromptValue,
     handleSwitchMode,
+    handleOpenNewWorkflow,
     handleSelectNav,
     handleTriggerSearch,
     handleToggleCollapse,
     handleSubmitPrompt,
     handleSelectTemplate,
     handleSelectRecommended,
+    handleBackToTemplates,
+    handleSavePipeline,
     handleSelectRecent,
     handleDismissOutput,
   };
