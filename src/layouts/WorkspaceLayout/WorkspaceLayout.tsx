@@ -6,6 +6,7 @@ export function WorkspaceLayout({
   sidebar,
   children,
   showHelperPopover,
+  isFullBleed = false,
   onToggleHelp,
   onCloseHelp,
 }: WorkspaceLayoutProps) {
@@ -14,7 +15,15 @@ export function WorkspaceLayout({
       {sidebar}
 
       <main className="workspace-main-frame">
-        <div className="workspace-scroll-region">{children}</div>
+        <div
+          className={
+            isFullBleed
+              ? "workspace-scroll-region workspace-scroll-region-bleed"
+              : "workspace-scroll-region"
+          }
+        >
+          {children}
+        </div>
 
         {showHelperPopover ? (
           <div className="workspace-help-popover">
