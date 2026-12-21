@@ -17,6 +17,7 @@ export interface WorkspaceLayoutProps {
   sidebar: ReactNode;
   children: ReactNode;
   showHelperPopover: boolean;
+  isFullBleed?: boolean;
   onToggleHelp: () => void;
   onCloseHelp: () => void;
 }
