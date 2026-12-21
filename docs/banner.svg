@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 240" role="img" aria-label="Kipps Agent Studio banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09070d"/>
+      <stop offset="0.48" stop-color="#261342"/>
+      <stop offset="1" stop-color="#4e277f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.22" r="0.55">
+      <stop offset="0" stop-color="#c47dff" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#c47dff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9d5ff" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#e9d5ff" stop-opacity="0.06"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#09070d" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1040" height="240" rx="24" fill="url(#bg)"/>
+  <rect width="1040" height="240" rx="24" fill="url(#glow)"/>
+
+  <g opacity="0.12" fill="#c47dff">
+    <circle cx="940" cy="36" r="115"/>
+    <circle cx="88" cy="218" r="88"/>
+  </g>
+
+  <g transform="translate(68,70)" filter="url(#soft)">
+    <rect width="100" height="100" rx="24" fill="url(#chip)" stroke="#c47dff" stroke-opacity="0.42"/>
+    <svg x="22" y="22" width="56" height="56" viewBox="0 0 32 32" fill="none">
+      <rect x="4" y="4" width="6" height="24" rx="2" fill="#f7f4f6"/>
+      <path d="M13 15L25 7L20 20L13 15Z" fill="#f7f4f6"/>
+      <circle cx="22.5" cy="24" r="3.8" fill="#c47dff"/>
+    </svg>
+  </g>
+
+  <text x="198" y="112" font-family="'Instrument Sans',system-ui,'Segoe UI',sans-serif" font-size="60" font-weight="700" letter-spacing="-1.5" fill="#ffffff">kipps agent studio</text>
+  <text x="200" y="150" font-family="'Instrument Sans',system-ui,'Segoe UI',sans-serif" font-size="21" font-weight="500" fill="#e9d5ff" fill-opacity="0.88">Your always-on agent factory — WhatsApp, Voice &amp; Workflows</text>
+
+  <g transform="translate(200,176)" font-family="'Instrument Sans',system-ui,'Segoe UI',sans-serif" font-size="13.5" font-weight="600">
+    <g>
+      <rect width="206" height="32" rx="16" fill="url(#chip)" stroke="#e9d5ff" stroke-opacity="0.32"/>
+      <text x="103" y="21" text-anchor="middle" fill="#ffffff">Agents as Code · YAML</text>
+    </g>
+    <g transform="translate(220,0)">
+      <rect width="222" height="32" rx="16" fill="url(#chip)" stroke="#e9d5ff" stroke-opacity="0.32"/>
+      <text x="111" y="21" text-anchor="middle" fill="#ffffff">Workflow Studio · Traces</text>
+    </g>
+    <g transform="translate(456,0)">
+      <rect width="236" height="32" rx="16" fill="#c47dff"/>
+      <text x="118" y="21" text-anchor="middle" fill="#09070d">WhatsApp · Voice · MCP</text>
+    </g>
+  </g>
+</svg>
