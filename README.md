@@ -53,6 +53,30 @@ Clicking **Start free** opens the centered account sign-up and sign-in gate, tra
   <img src="docs/screenshot-workspace-workflows.png" alt="Kipps Studio workspace Workflow templates library" width="100%">
 </p>
 
+### Campaign Studio Redesign
+
+Redesigned around Kipps.AI's real Campaign workflows with a persistent breadcrumb header, a 3-pane 13-node workflow canvas, execution trace debugging, and actionable analytics:
+
+<p align="center">
+  <img src="docs/screenshot-campaigns-list.png" alt="Kipps Campaign Studio list view" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-campaigns-workflow.png" alt="Kipps Campaign Studio 3-pane workflow canvas and node inspector" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-campaigns-audience.png" alt="Kipps Campaign Studio Runs & Leads view with execution trace drawer" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-campaigns-analytics.png" alt="Kipps Campaign Studio Call and WhatsApp performance analytics" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-campaigns-details.png" alt="Kipps Campaign Studio details and grouped workflow summary" width="100%">
+</p>
+
 ---
 
 ## Project Architecture
