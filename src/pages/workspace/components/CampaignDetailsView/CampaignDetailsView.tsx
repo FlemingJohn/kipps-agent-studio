@@ -4,6 +4,7 @@ import {
   CampaignNodeIcon,
   CopyIcon,
 } from "../../../../icons/workspace/CampaignIcons";
+import { CampaignFlowPreviewSvg } from "../../../../icons/workspace/CampaignVisuals";
 import type {
   CampaignItem,
   CampaignNodeGroup,
@@ -36,92 +37,71 @@ export function CampaignDetailsView({
   }
 
   return (
-    <div className="details-stack">
-      <div className="details-header">
+    <div className="det-stack">
+      <div className="det-header">
         <div>
-          <h2 className="details-title">Campaign details</h2>
-          <p className="details-subtitle">
-            Complete overview of runtime identity, trigger sources, scheduling rules, and grouped workflow steps.
+          <h2 className="det-heading">Campaign details</h2>
+          <p className="det-sub">
+            Runtime metadata, active trigger sources, and grouped workflow structure.
           </p>
         </div>
         <button
           type="button"
-          className="button-solid-white"
+          className="workspace-new-workflow-button"
           onClick={onEditWorkflow}
         >
           Open workflow canvas
         </button>
       </div>
 
-      <section className="details-card">
-        <h3 className="details-card-title">General information</h3>
-        <div className="details-info-grid">
-          <div className="details-info-item">
-            <span className="details-info-label">Campaign name</span>
-            <span className="details-info-value">{campaign.name}</span>
+      <section className="det-hero-card">
+        <div className="det-hero-map">
+          <CampaignFlowPreviewSvg
+            variant={campaign.setupType === "Workflow" ? "workflow" : "inbound"}
+            wide
+          />
+        </div>
+        <div className="det-hero-grid">
+          <div className="det-meta-item">
+            <span className="det-meta-key">Campaign</span>
+            <span className="det-meta-val">{campaign.name}</span>
           </div>
-          <div className="details-info-item">
-            <span className="details-info-label">Campaign ID</span>
-            <button
-              type="button"
-              className="details-copy-button"
-              onClick={handleCopyId}
-            >
+          <div className="det-meta-item">
+            <span className="det-meta-key">Campaign ID</span>
+            <button type="button" className="det-copy-btn" onClick={handleCopyId}>
               <code>{campaign.id}</code>
               <CopyIcon />
               <span>{copiedId ? "Copied" : "Copy"}</span>
             </button>
           </div>
-          <div className="details-info-item">
-            <span className="details-info-label">Setup mode</span>
-            <span className="details-info-value">{campaign.setupType}</span>
+          <div className="det-meta-item">
+            <span className="det-meta-key">Timezone</span>
+            <span className="det-meta-val">{campaign.timezone}</span>
           </div>
-          <div className="details-info-item">
-            <span className="details-info-label">Status</span>
-            <span className="details-info-value">{campaign.status}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="details-card">
-        <h3 className="details-card-title">Scheduling &amp; send window</h3>
-        <div className="details-info-grid">
-          <div className="details-info-item">
-            <span className="details-info-label">Start date</span>
-            <span className="details-info-value">{campaign.startDate}</span>
-          </div>
-          <div className="details-info-item">
-            <span className="details-info-label">End date</span>
-            <span className="details-info-value">{campaign.endDate}</span>
-          </div>
-          <div className="details-info-item">
-            <span className="details-info-label">Timezone</span>
-            <span className="details-info-value">{campaign.timezone}</span>
-          </div>
-          <div className="details-info-item">
-            <span className="details-info-label">Execution window</span>
-            <span className="details-info-value">{campaign.outboundWindow}</span>
+          <div className="det-meta-item">
+            <span className="det-meta-key">Send Window</span>
+            <span className="det-meta-val">{campaign.outboundWindow}</span>
           </div>
         </div>
       </section>
 
-      <section className="details-card">
-        <h3 className="details-card-title">Audience &amp; trigger sources</h3>
-        <div className="details-sources-row">
+      <section className="det-card">
+        <div className="det-card-head">
+          <h3 className="det-card-title">Trigger sources</h3>
+          <span className="det-card-meta">Derived from active trigger nodes</span>
+        </div>
+        <div className="det-sources-row">
           {campaign.sources.map((source) => (
-            <span key={source} className="details-source-chip">
+            <span key={source} className="det-source-chip">
               {source}
             </span>
           ))}
         </div>
-        <p className="details-helper-text">
-          Trigger sources are derived automatically from the active trigger nodes on the workflow canvas.
-        </p>
       </section>
 
-      <section className="details-card">
-        <div className="details-card-head-row">
-          <h3 className="details-card-title">
+      <section className="det-card">
+        <div className="det-card-head">
+          <h3 className="det-card-title">
             Workflow summary ({campaign.nodes.length} nodes)
           </h3>
           <button
@@ -133,34 +113,32 @@ export function CampaignDetailsView({
           </button>
         </div>
 
-        <div className="details-groups-grid">
+        <div className="det-groups-grid">
           {groupOrder.map((group) => {
-            const nodesInGroup = campaign.nodes.filter(
+            const groupNodes = campaign.nodes.filter(
               (node) => node.group === group,
             );
-            if (nodesInGroup.length === 0) {
+            if (groupNodes.length === 0) {
               return null;
             }
             return (
-              <div key={group} className="details-group-panel">
-                <div className="details-group-head">
-                  <span className={`details-group-dot details-dot-${group}`} />
-                  <span className="details-group-title">
+              <div key={group} className="det-group-box">
+                <div className="det-group-head">
+                  <span className={`det-group-dot det-dot-${group}`} />
+                  <span className="det-group-label">
                     {campaignNodeGroupLabels[group] ?? group}
                   </span>
-                  <span className="details-group-count">
-                    {nodesInGroup.length}
-                  </span>
+                  <span className="det-group-count">{groupNodes.length}</span>
                 </div>
-                <div className="details-group-list">
-                  {nodesInGroup.map((node) => (
-                    <div key={node.id} className="details-node-row">
-                      <span className={`details-node-icon details-icon-${group}`}>
-                        <CampaignNodeIcon kind={node.kind} size={13} />
+                <div className="det-node-list">
+                  {groupNodes.map((node) => (
+                    <div key={node.id} className="det-node-row">
+                      <span className={`det-node-icon det-icon-${group}`}>
+                        <CampaignNodeIcon kind={node.kind} size={12} />
                       </span>
-                      <div className="details-node-copy">
-                        <span className="details-node-title">{node.title}</span>
-                        <span className="details-node-sub">{node.subtitle}</span>
+                      <div className="det-node-copy">
+                        <span className="det-node-title">{node.title}</span>
+                        <span className="det-node-sub">{node.subtitle}</span>
                       </div>
                     </div>
                   ))}

@@ -1,8 +1,15 @@
+import { DataTable, type DataTableColumn } from "../../../../components/DataTable/DataTable";
 import { formatPercent } from "../../../../data/workspace/campaignsData";
-import { CampaignNodeIcon } from "../../../../icons/workspace/CampaignIcons";
+import { IntegrationBrandMark } from "../../../../icons/brand/IntegrationIcons";
+import {
+  DeliveryRingSvg,
+  OutcomeBarSvg,
+} from "../../../../icons/workspace/CampaignVisuals";
 import type {
   CampaignAudienceFilterPreset,
+  CampaignCallMetricRow,
   CampaignItem,
+  CampaignWhatsAppMetricRow,
 } from "../../../../types/campaigns";
 import "./CampaignAnalyticsView.css";
 
@@ -49,51 +56,190 @@ export function CampaignAnalyticsView({
   );
 
   const totalFailedSteps = callTotals.failed + waTotals.failed;
+  const callPct =
+    campaign.totalRuns > 0 ? (callTotals.success / campaign.totalRuns) * 100 : 0;
+  const waDeliveryPct =
+    waTotals.attempted > 0 ? (waTotals.delivered / waTotals.attempted) * 100 : 0;
+  const waFailPct =
+    waTotals.attempted > 0 ? (waTotals.failed / waTotals.attempted) * 100 : 0;
+
+  const callColumns: DataTableColumn<CampaignCallMetricRow>[] = [
+    {
+      key: "node",
+      header: "Node",
+      render: (row) => <span className="ana-node-title">{row.nodeTitle}</span>,
+    },
+    {
+      key: "success",
+      header: "Success",
+      render: (row) => (
+        <span className="ana-num-cell">
+          <span className="ana-chip ana-chip-ok">{row.success}</span>
+          <span className="ana-pct">{formatPercent(row.success, campaign.totalRuns)}</span>
+        </span>
+      ),
+    },
+    {
+      key: "cut",
+      header: "Cut",
+      render: (row) => (
+        <span className="ana-num-cell">
+          <span className="ana-chip">{row.callCut}</span>
+          <span className="ana-pct">{formatPercent(row.callCut, campaign.totalRuns)}</span>
+        </span>
+      ),
+    },
+    {
+      key: "missed",
+      header: "Missed",
+      render: (row) => (
+        <span className="ana-num-cell">
+          <span className="ana-chip">{row.missedCall}</span>
+          <span className="ana-pct">{formatPercent(row.missedCall, campaign.totalRuns)}</span>
+        </span>
+      ),
+    },
+    {
+      key: "failed",
+      header: "Failed",
+      render: (row) => (
+        <span className="ana-num-cell">
+          <span className="ana-chip">{row.failed}</span>
+          <span className="ana-pct">{formatPercent(row.failed, campaign.totalRuns)}</span>
+        </span>
+      ),
+    },
+    {
+      key: "voicemail",
+      header: "Voicemail",
+      align: "right",
+      render: (row) => (
+        <span className="ana-num-cell">
+          <span className="ana-chip">{row.voicemail}</span>
+          <span className="ana-pct">{formatPercent(row.voicemail, campaign.totalRuns)}</span>
+        </span>
+      ),
+    },
+  ];
+
+  const waColumns: DataTableColumn<CampaignWhatsAppMetricRow>[] = [
+    {
+      key: "node",
+      header: "Template Node",
+      render: (row) => <span className="ana-node-title">{row.nodeTitle}</span>,
+    },
+    {
+      key: "sent",
+      header: "Sent",
+      render: (row) => (
+        <span className="ana-num-cell">
+          <span className="ana-chip">{row.sent}</span>
+          <span className="ana-pct">{formatPercent(row.sent, row.attempted)}</span>
+        </span>
+      ),
+    },
+    {
+      key: "delivered",
+      header: "Delivered",
+      render: (row) => (
+        <span className="ana-num-cell">
+          <span className="ana-chip ana-chip-ok">{row.delivered}</span>
+          <span className="ana-pct">{formatPercent(row.delivered, row.attempted)}</span>
+        </span>
+      ),
+    },
+    {
+      key: "replied",
+      header: "Replied",
+      render: (row) => (
+        <span className="ana-num-cell">
+          <span className="ana-chip ana-chip-accent">{row.replied}</span>
+          <span className="ana-pct">{formatPercent(row.replied, row.attempted)}</span>
+        </span>
+      ),
+    },
+    {
+      key: "failed",
+      header: "Failed",
+      render: (row) =>
+        row.failed > 0 ? (
+          <button
+            type="button"
+            className="ana-drill-btn"
+            onClick={() =>
+              onInspectRuns({
+                callStatus: "All",
+                whatsappStatus: "Failed",
+                query: row.nodeTitle,
+              })
+            }
+          >
+            <span className="ana-chip ana-chip-err">{row.failed}</span>
+            <span className="ana-pct-err">{formatPercent(row.failed, row.attempted)}</span>
+          </button>
+        ) : (
+          <span className="ana-num-cell">
+            <span className="ana-chip">0</span>
+            <span className="ana-pct">0.0%</span>
+          </span>
+        ),
+    },
+    {
+      key: "reason",
+      header: "Failure Detail",
+      render: (row) => (
+        <span className="ana-reason">{row.failureReason ?? "None"}</span>
+      ),
+    },
+  ];
 
   return (
-    <div className="analytics-stack">
-      <div className="analytics-header">
-        <h2 className="analytics-title">Campaign performance</h2>
-        <p className="analytics-subtitle">
-          Click any failed count to jump straight into matching runs and error details.
+    <div className="ana-stack">
+      <div className="ana-header">
+        <h2 className="ana-heading">Performance analytics</h2>
+        <p className="ana-sub">
+          Outcome distribution with radial health indicators and clickable failure drill-downs.
         </p>
       </div>
 
-      <div className="analytics-kpi-grid">
-        <div className="analytics-kpi-card">
-          <span className="analytics-kpi-label">Total runs</span>
-          <span className="analytics-kpi-value">{campaign.totalRuns}</span>
-          <span className="analytics-kpi-note">Trigger executions logged</span>
+      <div className="ana-kpi-grid">
+        <div className="ana-kpi-card">
+          <div className="ana-kpi-copy">
+            <span className="ana-kpi-label">Total runs</span>
+            <span className="ana-kpi-value">{campaign.totalRuns}</span>
+            <span className="ana-kpi-note">{campaign.uniqueContacts} unique contacts</span>
+          </div>
+          <DeliveryRingSvg percent={100} tone="accent" />
         </div>
 
-        <div className="analytics-kpi-card">
-          <span className="analytics-kpi-label">Unique contacts</span>
-          <span className="analytics-kpi-value">{campaign.uniqueContacts}</span>
-          <span className="analytics-kpi-note">Distinct phone numbers</span>
+        <div className="ana-kpi-card">
+          <div className="ana-kpi-copy">
+            <span className="ana-kpi-label">Calls connected</span>
+            <span className="ana-kpi-value">{callTotals.success}</span>
+            <span className="ana-kpi-note">
+              {formatPercent(callTotals.success, campaign.totalRuns)} of runs
+            </span>
+          </div>
+          <DeliveryRingSvg percent={callPct} tone="info" />
         </div>
 
-        <div className="analytics-kpi-card">
-          <span className="analytics-kpi-label">Calls connected</span>
-          <span className="analytics-kpi-value">{callTotals.success}</span>
-          <span className="analytics-kpi-note">
-            {formatPercent(callTotals.success, campaign.totalRuns)} of total runs
-          </span>
-        </div>
-
-        <div className="analytics-kpi-card">
-          <span className="analytics-kpi-label">WhatsApp attempted</span>
-          <span className="analytics-kpi-value">{waTotals.attempted}</span>
-          <span className="analytics-kpi-note">
-            {formatPercent(waTotals.delivered, waTotals.attempted)} delivered
-          </span>
+        <div className="ana-kpi-card">
+          <div className="ana-kpi-copy">
+            <span className="ana-kpi-label">WA delivery</span>
+            <span className="ana-kpi-value">
+              {formatPercent(waTotals.delivered, waTotals.attempted)}
+            </span>
+            <span className="ana-kpi-note">{waTotals.attempted} attempted</span>
+          </div>
+          <DeliveryRingSvg percent={waDeliveryPct} tone="success" />
         </div>
 
         <button
           type="button"
           className={
             totalFailedSteps > 0
-              ? "analytics-kpi-card analytics-kpi-danger"
-              : "analytics-kpi-card"
+              ? "ana-kpi-card ana-kpi-btn ana-kpi-err"
+              : "ana-kpi-card ana-kpi-btn"
           }
           onClick={() =>
             onInspectRuns({
@@ -103,204 +249,71 @@ export function CampaignAnalyticsView({
             })
           }
         >
-          <span className="analytics-kpi-label">Failed steps</span>
-          <span className="analytics-kpi-value">{totalFailedSteps}</span>
-          <span className="analytics-kpi-note">
-            {totalFailedSteps > 0 ? "Inspect failures →" : "All steps healthy"}
-          </span>
+          <div className="ana-kpi-copy">
+            <span className="ana-kpi-label">Failed steps</span>
+            <span className="ana-kpi-value">{totalFailedSteps}</span>
+            <span className="ana-kpi-note">
+              {totalFailedSteps > 0 ? "Inspect failures →" : "All healthy"}
+            </span>
+          </div>
+          <DeliveryRingSvg percent={waFailPct} tone="danger" />
         </button>
       </div>
 
-      <section className="analytics-section-card">
-        <div className="analytics-section-head">
-          <div className="analytics-section-title-row">
-            <span className="analytics-group-icon analytics-group-voice">
-              <CampaignNodeIcon kind="phone-call" size={14} />
-            </span>
-            <div>
-              <h3 className="analytics-section-title">Call performance</h3>
-              <p className="analytics-section-sub">
-                Outcome breakdown for every AI voice call node
-              </p>
-            </div>
+      <section className="ana-section">
+        <div className="ana-section-head">
+          <div className="ana-section-title">
+            <IntegrationBrandMark brand="voice" size={14} />
+            <span>Voice call outcomes</span>
           </div>
+          <span className="ana-section-meta">
+            {campaign.callMetrics.length} active call nodes
+          </span>
         </div>
 
-        <div className="analytics-table-scroll">
-          <table className="analytics-table">
-            <thead>
-              <tr>
-                <th>Node</th>
-                <th>Success</th>
-                <th>Call cut</th>
-                <th>Missed</th>
-                <th>Unanswered</th>
-                <th>Failed</th>
-                <th>Voicemail</th>
-                <th>Not contacted</th>
-              </tr>
-            </thead>
-            <tbody>
-              {campaign.callMetrics.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="analytics-empty">
-                    No outbound voice call nodes in this campaign yet.
-                  </td>
-                </tr>
-              ) : (
-                campaign.callMetrics.map((row) => (
-                  <tr key={row.nodeId}>
-                    <td className="analytics-node-name">{row.nodeTitle}</td>
-                    <td>
-                      <span className="metric-pill metric-success">{row.success}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.success, campaign.totalRuns)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-neutral">{row.callCut}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.callCut, campaign.totalRuns)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-warning">{row.missedCall}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.missedCall, campaign.totalRuns)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-info">{row.pickedUnanswered}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.pickedUnanswered, campaign.totalRuns)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-danger">{row.failed}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.failed, campaign.totalRuns)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-neutral">{row.voicemail}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.voicemail, campaign.totalRuns)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-neutral">{row.notContacted}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.notContacted, campaign.totalRuns)}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <OutcomeBarSvg
+          total={Math.max(campaign.totalRuns, 1)}
+          segments={[
+            { key: "ok", label: "Connected", value: callTotals.success, color: "#4ade80" },
+            { key: "warn", label: "Missed / Cut", value: callTotals.missedCall + callTotals.callCut, color: "#fbbf24" },
+            { key: "err", label: "Failed", value: callTotals.failed, color: "#f87171" },
+          ]}
+        />
+
+        <DataTable
+          columns={callColumns}
+          rows={campaign.callMetrics}
+          getRowKey={(row) => row.nodeId}
+          emptyMessage="No outbound call nodes in this campaign yet."
+        />
       </section>
 
-      <section className="analytics-section-card">
-        <div className="analytics-section-head">
-          <div className="analytics-section-title-row">
-            <span className="analytics-group-icon analytics-group-wa">
-              <CampaignNodeIcon kind="whatsapp-template" size={14} />
-            </span>
-            <div>
-              <h3 className="analytics-section-title">WhatsApp performance</h3>
-              <p className="analytics-section-sub">
-                Consistent percentage breakdown with actionable failure drill-downs
-              </p>
-            </div>
+      <section className="ana-section">
+        <div className="ana-section-head">
+          <div className="ana-section-title">
+            <IntegrationBrandMark brand="whatsapp" size={14} />
+            <span>WhatsApp template outcomes</span>
           </div>
-          <span className="analytics-attempted-pill">
+          <span className="ana-section-meta">
             Total attempted: {waTotals.attempted}
           </span>
         </div>
 
-        <div className="analytics-table-scroll">
-          <table className="analytics-table">
-            <thead>
-              <tr>
-                <th>Node</th>
-                <th>Sent</th>
-                <th>Delivered</th>
-                <th>Seen</th>
-                <th>Replied</th>
-                <th>Failed</th>
-                <th>Top failure reason</th>
-              </tr>
-            </thead>
-            <tbody>
-              {campaign.whatsappMetrics.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="analytics-empty">
-                    No WhatsApp template nodes in this campaign yet.
-                  </td>
-                </tr>
-              ) : (
-                campaign.whatsappMetrics.map((row) => (
-                  <tr key={row.nodeId}>
-                    <td className="analytics-node-name">{row.nodeTitle}</td>
-                    <td>
-                      <span className="metric-pill metric-neutral">{row.sent}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.sent, row.attempted)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-success">{row.delivered}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.delivered, row.attempted)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-info">{row.seen}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.seen, row.attempted)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="metric-pill metric-accent">{row.replied}</span>
-                      <span className="metric-pct">
-                        {formatPercent(row.replied, row.attempted)}
-                      </span>
-                    </td>
-                    <td>
-                      {row.failed > 0 ? (
-                        <button
-                          type="button"
-                          className="metric-drill-button"
-                          onClick={() =>
-                            onInspectRuns({
-                              callStatus: "All",
-                              whatsappStatus: "Failed",
-                              query: row.nodeTitle,
-                            })
-                          }
-                        >
-                          <span className="metric-pill metric-danger">{row.failed}</span>
-                          <span className="metric-pct-danger">
-                            {formatPercent(row.failed, row.attempted)}
-                          </span>
-                        </button>
-                      ) : (
-                        <>
-                          <span className="metric-pill metric-neutral">0</span>
-                          <span className="metric-pct">0.0%</span>
-                        </>
-                      )}
-                    </td>
-                    <td className="analytics-reason-cell">
-                      {row.failureReason ?? "None"}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <OutcomeBarSvg
+          total={Math.max(waTotals.attempted, 1)}
+          segments={[
+            { key: "ok", label: "Delivered", value: waTotals.delivered, color: "#4ade80" },
+            { key: "accent", label: "Replied", value: waTotals.replied, color: "#c47dff" },
+            { key: "err", label: "Failed", value: waTotals.failed, color: "#f87171" },
+          ]}
+        />
+
+        <DataTable
+          columns={waColumns}
+          rows={campaign.whatsappMetrics}
+          getRowKey={(row) => row.nodeId}
+          emptyMessage="No WhatsApp template nodes in this campaign yet."
+        />
       </section>
     </div>
   );

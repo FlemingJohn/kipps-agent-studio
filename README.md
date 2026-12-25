@@ -58,7 +58,11 @@ Clicking **Start free** opens the centered account sign-up and sign-in gate, tra
 Redesigned around Kipps.AI's real Campaign workflows with a persistent breadcrumb header, a 3-pane 13-node workflow canvas, execution trace debugging, and actionable analytics:
 
 <p align="center">
-  <img src="docs/screenshot-campaigns-list.png" alt="Kipps Campaign Studio list view" width="100%">
+  <img src="docs/screenshot-campaigns-list.png" alt="Kipps Campaign Studio card grid view with SVG flow previews" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-campaigns-table.png" alt="Kipps Campaign Studio reusable DataTable view" width="100%">
 </p>
 
 <p align="center">

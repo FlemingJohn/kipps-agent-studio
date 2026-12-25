@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { StudioSelect } from "../../../../components/StudioSelect/StudioSelect";
 import {
   campaignAgentSelectOptions,
   campaignDelayOptions,
   campaignDialFormatOptions,
   campaignHttpMethodOptions,
+  campaignNodeGroupLabels,
   campaignNodePalette,
   campaignOperatorOptions,
   campaignPhoneNumberOptions,
@@ -15,6 +17,7 @@ import {
   CheckCircleIcon,
   TrashIcon,
 } from "../../../../icons/workspace/CampaignIcons";
+import { ConnectorArrowSvg } from "../../../../icons/workspace/CampaignVisuals";
 import {
   AlertTriangleIcon,
   HandToolIcon,
@@ -39,22 +42,22 @@ const laneOrder: Array<{
   {
     id: "inbound",
     label: "Inbound & Routing",
-    description: "Webhook triggers and status branching",
+    description: "Webhook triggers and status conditions",
   },
   {
     id: "voice",
     label: "Voice Follow-up",
-    description: "Guided calls, retries, and unreachable alerts",
+    description: "Guided calls, retries, and alerts",
   },
   {
     id: "whatsapp",
     label: "WhatsApp & Escalation",
-    description: "Meta templates and manager alerts",
+    description: "Approved Meta templates and escalations",
   },
   {
     id: "guardrail",
     label: "Post-call & Audit Guardrails",
-    description: "Conversation-end hooks and CRM syncs",
+    description: "Conversation-end hooks and CRM sync",
   },
 ];
 
@@ -135,7 +138,7 @@ export function CampaignWorkflowCanvas({
         <div className="cwf-toolbar-right">
           <button
             type="button"
-            className="button-glass cwf-action-btn"
+            className="workspace-new-workflow-button cwf-action-btn"
             onClick={() => wf.setShowTemplates(true)}
           >
             Templates
@@ -202,7 +205,7 @@ export function CampaignWorkflowCanvas({
             {wf.justSaved
               ? "Saved"
               : wf.hasUnsavedChanges
-                ? "Unsaved changes"
+                ? "Unsaved"
                 : "Up to date"}
           </span>
 
@@ -236,8 +239,9 @@ export function CampaignWorkflowCanvas({
                         wf.setExpandedGroup(isExpanded ? null : group.id)
                       }
                     >
-                      <span className={`cwf-group-label cwf-label-${group.id}`}>
-                        {group.label}
+                      <span className="cwf-group-label-wrap">
+                        <span className={`cwf-group-dot cwf-dot-${group.id}`} />
+                        <span className="cwf-group-label">{group.label}</span>
                       </span>
                       <span className="cwf-group-meta">
                         {group.items.length} {isExpanded ? "▾" : "▸"}
@@ -254,9 +258,9 @@ export function CampaignWorkflowCanvas({
                             onClick={() => wf.addNodeFromPalette(item)}
                           >
                             <span
-                              className={`cwf-palette-icon cwf-icon-${item.group}`}
+                              className={`cwf-palette-icon cwf-tint-${item.group}`}
                             >
-                              <CampaignNodeIcon kind={item.kind} size={14} />
+                              <CampaignNodeIcon kind={item.kind} size={13} />
                             </span>
                             <div className="cwf-palette-copy">
                               <span className="cwf-palette-name">
@@ -276,7 +280,7 @@ export function CampaignWorkflowCanvas({
             </div>
 
             <p className="cwf-palette-tip">
-              Click any node to add it directly to the canvas and configure it in the inspector.
+              Click a node to append it and configure settings on the right.
             </p>
           </aside>
         ) : null}
@@ -327,10 +331,17 @@ export function CampaignWorkflowCanvas({
                               }
                             }}
                           >
-                            <div className={`cwf-node-head cwf-head-${node.group}`}>
-                              <span className="cwf-node-head-left">
-                                <CampaignNodeIcon kind={node.kind} size={13} />
-                                <span>{node.title}</span>
+                            {index > 0 ? (
+                              <span className="cwf-port-anchor cwf-port-left" aria-hidden="true" />
+                            ) : null}
+                            {hasNext ? (
+                              <span className="cwf-port-anchor cwf-port-right" aria-hidden="true" />
+                            ) : null}
+
+                            <div className="cwf-card-topbar">
+                              <span className={`cwf-card-cat cwf-tint-${node.group}`}>
+                                <CampaignNodeIcon kind={node.kind} size={11} />
+                                <span>{campaignNodeGroupLabels[node.group] ?? node.group}</span>
                               </span>
                               <button
                                 type="button"
@@ -345,25 +356,29 @@ export function CampaignWorkflowCanvas({
                               </button>
                             </div>
 
-                            <div className="cwf-node-body">
-                              <span className="cwf-node-subtitle">
-                                {node.subtitle}
+                            <div className="cwf-card-main">
+                              <span className="cwf-card-icon-box">
+                                <CampaignNodeIcon kind={node.kind} size={14} />
                               </span>
+                              <div className="cwf-card-copy">
+                                <span className="cwf-card-title">{node.title}</span>
+                                <span className="cwf-card-subtitle">{node.subtitle}</span>
+                              </div>
+                            </div>
 
+                            <div className="cwf-card-rows">
                               {node.config.httpMethod ? (
-                                <div className="cwf-node-kv">
+                                <div className="cwf-card-kv">
                                   <span>Method</span>
                                   <code>{node.config.httpMethod}</code>
                                 </div>
                               ) : null}
-
                               {node.config.delay ? (
-                                <div className="cwf-node-kv">
+                                <div className="cwf-card-kv">
                                   <span>Delay</span>
-                                  <span>{node.config.delay}</span>
+                                  <strong>{node.config.delay}</strong>
                                 </div>
                               ) : null}
-
                               <div className="cwf-ports-list">
                                 {node.ports.map((port) => (
                                   <span
@@ -377,9 +392,7 @@ export function CampaignWorkflowCanvas({
                             </div>
                           </div>
 
-                          {hasNext ? (
-                            <div className="cwf-connector" aria-hidden="true" />
-                          ) : null}
+                          {hasNext ? <ConnectorArrowSvg /> : null}
                         </div>
                       );
                     })}
@@ -395,7 +408,7 @@ export function CampaignWorkflowCanvas({
             <div className="cwf-inspector-header">
               <div>
                 <h3 className="cwf-inspector-title">Configure node</h3>
-                <span className={`cwf-inspector-type cwf-label-${wf.selectedNode.group}`}>
+                <span className={`cwf-inspector-type cwf-tint-${wf.selectedNode.group}`}>
                   {wf.selectedNode.kind}
                 </span>
               </div>
@@ -421,7 +434,7 @@ export function CampaignWorkflowCanvas({
               {wf.selectedNode.kind === "router" ? (
                 <>
                   <p className="cwf-inspector-note">
-                    Compares one contact field against a value and routes TRUE or FALSE.
+                    Evaluates a contact field and branches TRUE or FALSE.
                   </p>
                   <label className="cwf-field">
                     <span>Contact field</span>
@@ -435,21 +448,19 @@ export function CampaignWorkflowCanvas({
                       }
                     />
                   </label>
-                  <label className="cwf-field">
+                  <div className="cwf-field">
                     <span>Operator</span>
-                    <select
+                    <StudioSelect
                       value={wf.selectedNode.config.operator ?? "equals"}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({ operator: event.target.value })
+                      options={campaignOperatorOptions.map((op) => ({
+                        value: op,
+                        label: op,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ operator: val })
                       }
-                    >
-                      {campaignOperatorOptions.map((op) => (
-                        <option key={op} value={op}>
-                          {op}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                    />
+                  </div>
                   <label className="cwf-field">
                     <span>Value</span>
                     <input
@@ -467,148 +478,122 @@ export function CampaignWorkflowCanvas({
 
               {wf.selectedNode.kind === "phone-call" ? (
                 <>
-                  <label className="cwf-field">
+                  <div className="cwf-field">
                     <span>Select agent</span>
-                    <select
+                    <StudioSelect
                       value={wf.selectedNode.config.agent ?? ""}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({ agent: event.target.value })
+                      options={campaignAgentSelectOptions.map((agent) => ({
+                        value: agent,
+                        label: agent,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ agent: val })
                       }
-                    >
-                      {campaignAgentSelectOptions.map((agent) => (
-                        <option key={agent} value={agent}>
-                          {agent}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="cwf-field">
+                    />
+                  </div>
+                  <div className="cwf-field">
                     <span>Select number</span>
-                    <select
+                    <StudioSelect
                       value={wf.selectedNode.config.phoneNumber ?? ""}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({
-                          phoneNumber: event.target.value,
-                        })
+                      options={campaignPhoneNumberOptions.map((num) => ({
+                        value: num,
+                        label: num,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ phoneNumber: val })
                       }
-                    >
-                      {campaignPhoneNumberOptions.map((num) => (
-                        <option key={num} value={num}>
-                          {num}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="cwf-field">
-                    <span>Number format to dial</span>
-                    <select
+                    />
+                  </div>
+                  <div className="cwf-field">
+                    <span>Number format</span>
+                    <StudioSelect
                       value={wf.selectedNode.config.dialFormat ?? ""}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({
-                          dialFormat: event.target.value,
-                        })
+                      options={campaignDialFormatOptions.map((fmt) => ({
+                        value: fmt,
+                        label: fmt,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ dialFormat: val })
                       }
-                    >
-                      {campaignDialFormatOptions.map((fmt) => (
-                        <option key={fmt} value={fmt}>
-                          {fmt}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="cwf-field cwf-field-highlight">
+                    />
+                  </div>
+                  <div className="cwf-field cwf-field-highlight">
                     <span>Delay before dialing</span>
-                    <select
+                    <StudioSelect
                       value={wf.selectedNode.config.delay ?? "None"}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({ delay: event.target.value })
+                      options={campaignDelayOptions.map((delay) => ({
+                        value: delay,
+                        label: delay,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ delay: val })
                       }
-                    >
-                      {campaignDelayOptions.map((delay) => (
-                        <option key={delay} value={delay}>
-                          {delay}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                    />
+                  </div>
                 </>
               ) : null}
 
               {wf.selectedNode.kind === "whatsapp-template" ||
               wf.selectedNode.kind === "whatsapp-notification" ? (
                 <>
-                  <label className="cwf-field">
+                  <div className="cwf-field">
                     <span>Approved template</span>
-                    <select
+                    <StudioSelect
                       value={wf.selectedNode.config.templateName ?? ""}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({
-                          templateName: event.target.value,
-                        })
+                      options={campaignTemplateOptions.map((tpl) => ({
+                        value: tpl,
+                        label: tpl,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ templateName: val })
                       }
-                    >
-                      {campaignTemplateOptions.map((tpl) => (
-                        <option key={tpl} value={tpl}>
-                          {tpl}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="cwf-field">
+                    />
+                  </div>
+                  <div className="cwf-field">
                     <span>Sender number</span>
-                    <select
+                    <StudioSelect
                       value={wf.selectedNode.config.phoneNumber ?? ""}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({
-                          phoneNumber: event.target.value,
-                        })
+                      options={campaignPhoneNumberOptions.map((num) => ({
+                        value: num,
+                        label: num,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ phoneNumber: val })
                       }
-                    >
-                      {campaignPhoneNumberOptions.map((num) => (
-                        <option key={num} value={num}>
-                          {num}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="cwf-field">
+                    />
+                  </div>
+                  <div className="cwf-field">
                     <span>Delay</span>
-                    <select
+                    <StudioSelect
                       value={wf.selectedNode.config.delay ?? "None"}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({ delay: event.target.value })
+                      options={campaignDelayOptions.map((delay) => ({
+                        value: delay,
+                        label: delay,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ delay: val })
                       }
-                    >
-                      {campaignDelayOptions.map((delay) => (
-                        <option key={delay} value={delay}>
-                          {delay}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                    />
+                  </div>
                 </>
               ) : null}
 
               {wf.selectedNode.kind === "api-webhook" ||
               wf.selectedNode.kind === "writeback-crm" ? (
                 <>
-                  <label className="cwf-field">
+                  <div className="cwf-field">
                     <span>HTTP method</span>
-                    <select
+                    <StudioSelect
                       value={wf.selectedNode.config.httpMethod ?? "POST"}
-                      onChange={(event) =>
-                        wf.updateSelectedConfig({
-                          httpMethod: event.target.value,
-                        })
+                      options={campaignHttpMethodOptions.map((method) => ({
+                        value: method,
+                        label: method,
+                      }))}
+                      onChange={(val) =>
+                        wf.updateSelectedConfig({ httpMethod: val })
                       }
-                    >
-                      {campaignHttpMethodOptions.map((method) => (
-                        <option key={method} value={method}>
-                          {method}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                    />
+                  </div>
                   <label className="cwf-field">
                     <span>Endpoint URL</span>
                     <input
@@ -690,19 +675,11 @@ export function CampaignWorkflowCanvas({
 
       <footer className="cwf-bottom-hud">
         <div className="cwf-zoom-dock">
-          <button
-            type="button"
-            className="cwf-zoom-btn"
-            onClick={wf.zoomOut}
-          >
+          <button type="button" className="cwf-zoom-btn" onClick={wf.zoomOut}>
             -
           </button>
           <span className="cwf-zoom-value">{wf.zoomPercent}%</span>
-          <button
-            type="button"
-            className="cwf-zoom-btn"
-            onClick={wf.zoomIn}
-          >
+          <button type="button" className="cwf-zoom-btn" onClick={wf.zoomIn}>
             +
           </button>
         </div>
@@ -714,7 +691,7 @@ export function CampaignWorkflowCanvas({
               className={
                 wf.selectedNodeId === node.id
                   ? "cwf-minimap-dot cwf-minimap-dot-active"
-                  : `cwf-minimap-dot cwf-minimap-${node.group}`
+                  : "cwf-minimap-dot"
               }
             />
           ))}
@@ -722,13 +699,13 @@ export function CampaignWorkflowCanvas({
       </footer>
 
       {wf.showTemplates ? (
-        <div className="campaign-modal-backdrop">
+        <div className="cmp-modal-backdrop">
           <div className="cwf-template-modal" role="dialog" aria-modal="true">
-            <div className="campaign-modal-header">
+            <div className="cmp-modal-header">
               <div>
-                <h2 className="campaign-modal-title">Workflow templates</h2>
-                <p className="campaign-modal-subtitle">
-                  Replace the canvas with a ready-made flow across Service, Sales, or Education.
+                <h2 className="cmp-modal-title">Workflow templates</h2>
+                <p className="cmp-modal-subtitle">
+                  Load a ready-made Service, Sales, or Education flow into the canvas.
                 </p>
               </div>
               <button
@@ -740,15 +717,15 @@ export function CampaignWorkflowCanvas({
               </button>
             </div>
 
-            <div className="cwf-template-tabs">
+            <div className="workspace-category-tabs">
               {(["All", "Service", "Sales", "Education"] as const).map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   className={
                     templateCategory === cat
-                      ? "cwf-template-tab cwf-template-tab-active"
-                      : "cwf-template-tab"
+                      ? "workspace-category-tab workspace-category-tab-active"
+                      : "workspace-category-tab"
                   }
                   onClick={() => setTemplateCategory(cat)}
                 >

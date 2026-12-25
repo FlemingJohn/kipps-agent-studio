@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { DataTable, type DataTableColumn } from "../../../../components/DataTable/DataTable";
+import { StudioSelect } from "../../../../components/StudioSelect/StudioSelect";
 import {
   campaignCallStatusOptions,
   campaignWhatsAppStatusOptions,
 } from "../../../../data/workspace/campaignsData";
+import { IntegrationBrandMark } from "../../../../icons/brand/IntegrationIcons";
 import { SearchIcon } from "../../../../icons/ui/GeneralIcons";
 import {
   CampaignNodeIcon,
@@ -23,18 +26,14 @@ interface CampaignAudienceViewProps {
   onFilterChange: (next: CampaignAudienceFilterPreset) => void;
 }
 
-function getWorkflowStatusClass(status: CampaignLeadRun["workflowStatus"]): string {
+function getRunStatusClass(status: CampaignLeadRun["workflowStatus"]): string {
   if (status === "Completed") {
-    return "audience-status-pill audience-status-success";
+    return "aud-status-pill aud-status-ok";
   }
   if (status === "Failed") {
-    return "audience-status-pill audience-status-danger";
+    return "aud-status-pill aud-status-err";
   }
-  return "audience-status-pill audience-status-info";
-}
-
-function getGroupClass(group: string): string {
-  return `trace-node-badge trace-group-${group}`;
+  return "aud-status-pill aud-status-info";
 }
 
 export function CampaignAudienceView({
@@ -77,36 +76,82 @@ export function CampaignAudienceView({
     campaign.runs.find((run) => run.id === selectedRunId) ??
     null;
 
+  const columns: DataTableColumn<CampaignLeadRun>[] = [
+    {
+      key: "contact",
+      header: "Contact",
+      render: (run) => (
+        <div className="aud-cell-stack">
+          <span className="aud-cell-primary">{run.name}</span>
+          <span className="aud-cell-sub">{run.phone}</span>
+        </div>
+      ),
+    },
+    {
+      key: "source",
+      header: "Trigger",
+      render: (run) => (
+        <span className="aud-source-chip">
+          <IntegrationBrandMark
+            brand={run.source.includes("WhatsApp") ? "whatsapp" : "mcp"}
+            size={12}
+          />
+          <span>{run.source}</span>
+        </span>
+      ),
+    },
+    {
+      key: "last",
+      header: "Last Executed",
+      render: (run) => (
+        <div className="aud-cell-stack">
+          <span className="aud-cell-primary">{run.lastExecutedNode}</span>
+          <span className="aud-cell-sub">{run.lastExecutedAt}</span>
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      align: "right",
+      render: (run) => (
+        <span className={getRunStatusClass(run.workflowStatus)}>
+          {run.workflowStatus}
+        </span>
+      ),
+    },
+  ];
+
   function handleExport(): void {
     setExportNotice(true);
-    setTimeout(() => setExportNotice(false), 2200);
+    setTimeout(() => setExportNotice(false), 2000);
   }
 
   return (
-    <div className="audience-layout">
-      <div className="audience-main">
-        <div className="audience-header">
+    <div className="aud-layout">
+      <div className="aud-main">
+        <div className="aud-header">
           <div>
-            <h2 className="audience-title">Runs &amp; Leads</h2>
-            <p className="audience-subtitle">
-              Inspect every execution trace, distinguish repeat runs from unique contacts, and debug failed steps.
+            <h2 className="aud-heading">Runs &amp; Leads</h2>
+            <p className="aud-sub">
+              Every trigger run paired with its node-by-node execution trace.
             </p>
           </div>
 
-          <div className="audience-header-actions">
-            <div className="audience-view-toggle" role="tablist">
+          <div className="aud-header-right">
+            <div className="workspace-category-tabs" role="tablist">
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === "runs"}
                 className={
                   viewMode === "runs"
-                    ? "audience-toggle-btn audience-toggle-btn-active"
-                    : "audience-toggle-btn"
+                    ? "workspace-category-tab workspace-category-tab-active"
+                    : "workspace-category-tab"
                 }
                 onClick={() => setViewMode("runs")}
               >
-                All runs ({campaign.totalRuns})
+                Runs ({campaign.totalRuns})
               </button>
               <button
                 type="button"
@@ -114,33 +159,33 @@ export function CampaignAudienceView({
                 aria-selected={viewMode === "unique"}
                 className={
                   viewMode === "unique"
-                    ? "audience-toggle-btn audience-toggle-btn-active"
-                    : "audience-toggle-btn"
+                    ? "workspace-category-tab workspace-category-tab-active"
+                    : "workspace-category-tab"
                 }
                 onClick={() => setViewMode("unique")}
               >
-                Unique contacts ({campaign.uniqueContacts})
+                Contacts ({campaign.uniqueContacts})
               </button>
             </div>
 
             <button
               type="button"
-              className="button-glass audience-export-btn"
+              className="workspace-new-workflow-button aud-export-btn"
               onClick={handleExport}
             >
               <DownloadIcon />
-              <span>{exportNotice ? "CSV prepared" : "Export CSV"}</span>
+              <span>{exportNotice ? "Prepared" : "Export"}</span>
             </button>
           </div>
         </div>
 
-        <div className="audience-toolbar">
-          <div className="audience-search-box">
+        <div className="aud-toolbar">
+          <div className="workspace-search-box aud-search-grow">
             <SearchIcon size={14} />
             <input
               type="text"
-              className="audience-search-input"
-              placeholder="Search by phone, name, or node"
+              className="workspace-search-input"
+              placeholder="Search phone, name, or node"
               value={initialFilter.query}
               onChange={(event) =>
                 onFilterChange({ ...initialFilter, query: event.target.value })
@@ -148,45 +193,39 @@ export function CampaignAudienceView({
             />
           </div>
 
-          <label className="audience-select-wrap">
-            <span>Call status</span>
-            <select
-              className="audience-select"
-              value={initialFilter.callStatus}
-              onChange={(event) =>
-                onFilterChange({
-                  ...initialFilter,
-                  callStatus: event.target.value as CampaignCallStatus | "All",
-                })
-              }
-            >
-              {campaignCallStatusOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
+          <StudioSelect
+            compact
+            searchable
+            label="Call"
+            value={initialFilter.callStatus}
+            options={campaignCallStatusOptions.map((item) => ({
+              value: item,
+              label: item,
+            }))}
+            onChange={(next) =>
+              onFilterChange({
+                ...initialFilter,
+                callStatus: next as CampaignCallStatus | "All",
+              })
+            }
+          />
 
-          <label className="audience-select-wrap">
-            <span>WhatsApp status</span>
-            <select
-              className="audience-select"
-              value={initialFilter.whatsappStatus}
-              onChange={(event) =>
-                onFilterChange({
-                  ...initialFilter,
-                  whatsappStatus: event.target.value as CampaignWhatsAppStatus | "All",
-                })
-              }
-            >
-              {campaignWhatsAppStatusOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
+          <StudioSelect
+            compact
+            searchable
+            label="WhatsApp"
+            value={initialFilter.whatsappStatus}
+            options={campaignWhatsAppStatusOptions.map((item) => ({
+              value: item,
+              label: item,
+            }))}
+            onChange={(next) =>
+              onFilterChange({
+                ...initialFilter,
+                whatsappStatus: next as CampaignWhatsAppStatus | "All",
+              })
+            }
+          />
 
           {initialFilter.callStatus !== "All" ||
           initialFilter.whatsappStatus !== "All" ||
@@ -202,84 +241,29 @@ export function CampaignAudienceView({
                 })
               }
             >
-              Reset filters
+              Reset
             </button>
           ) : null}
         </div>
 
-        <div className="audience-table-card">
-          <table className="audience-table">
-            <thead>
-              <tr>
-                <th>Contact</th>
-                <th>Trigger Source</th>
-                <th>Added</th>
-                <th>Last Executed</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleRows.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="audience-empty">
-                    No runs match the current filters.
-                  </td>
-                </tr>
-              ) : (
-                visibleRows.map((run) => {
-                  const isSelected = selectedRun?.id === run.id;
-                  return (
-                    <tr
-                      key={run.id}
-                      className={
-                        isSelected
-                          ? "audience-row audience-row-selected"
-                          : "audience-row"
-                      }
-                      onClick={() => setSelectedRunId(run.id)}
-                    >
-                      <td>
-                        <div className="audience-contact-cell">
-                          <span className="audience-contact-name">{run.name}</span>
-                          <span className="audience-contact-phone">{run.phone}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="audience-source-pill">{run.source}</span>
-                      </td>
-                      <td className="audience-muted">{run.addedAt}</td>
-                      <td>
-                        <div className="audience-last-cell">
-                          <span className="audience-last-node">
-                            {run.lastExecutedNode}
-                          </span>
-                          <span className="audience-last-time">
-                            {run.lastExecutedAt}
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className={getWorkflowStatusClass(run.workflowStatus)}>
-                          {run.workflowStatus}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={columns}
+          rows={visibleRows}
+          getRowKey={(row) => row.id}
+          selectedKey={selectedRun?.id ?? null}
+          onRowClick={(row) => setSelectedRunId(row.id)}
+          emptyMessage="No runs match the current filters."
+          footerLeft={`Showing ${visibleRows.length} execution rows`}
+          footerRight="Click any row to inspect trace timeline"
+        />
       </div>
 
       {selectedRun ? (
-        <aside className="trace-drawer" aria-label="Lead execution trace">
-          <div className="trace-drawer-header">
+        <aside className="aud-trace-panel" aria-label="Execution trace">
+          <div className="aud-trace-head">
             <div>
-              <h3 className="trace-drawer-title">Execution trace</h3>
-              <p className="trace-drawer-sub">
-                {selectedRun.name} · {selectedRun.phone}
-              </p>
+              <h3 className="aud-trace-title">{selectedRun.name}</h3>
+              <p className="aud-trace-sub">{selectedRun.phone}</p>
             </div>
             <button
               type="button"
@@ -290,57 +274,51 @@ export function CampaignAudienceView({
             </button>
           </div>
 
-          <div className="trace-meta-grid">
-            <div className="trace-meta-item">
-              <span className="trace-meta-label">Ticket ID</span>
-              <span className="trace-meta-value">{selectedRun.ticketId}</span>
+          <div className="aud-meta-row">
+            <div className="aud-meta-box">
+              <span className="aud-meta-key">Ticket</span>
+              <span className="aud-meta-val">{selectedRun.ticketId}</span>
             </div>
-            <div className="trace-meta-item">
-              <span className="trace-meta-label">Ticket Status</span>
-              <span className="trace-meta-value">{selectedRun.ticketStatus}</span>
-            </div>
-            <div className="trace-meta-item">
-              <span className="trace-meta-label">Call Status</span>
-              <span className="trace-meta-value">
-                {selectedRun.callStatus ?? "None"}
-              </span>
-            </div>
-            <div className="trace-meta-item">
-              <span className="trace-meta-label">WhatsApp</span>
-              <span className="trace-meta-value">
-                {selectedRun.whatsappStatus ?? "None"}
-              </span>
+            <div className="aud-meta-box">
+              <span className="aud-meta-key">State</span>
+              <span className="aud-meta-val">{selectedRun.ticketStatus}</span>
             </div>
           </div>
 
           {selectedRun.escalationReason ? (
-            <div className="trace-alert-box">
-              <span className="trace-alert-label">Escalation reason</span>
-              <p className="trace-alert-text">{selectedRun.escalationReason}</p>
+            <div className="aud-alert">
+              <span className="aud-alert-label">Escalation</span>
+              <p className="aud-alert-copy">{selectedRun.escalationReason}</p>
             </div>
           ) : null}
 
-          <div className="trace-timeline">
-            {selectedRun.steps.map((step, index) => (
-              <div key={`${step.nodeId}-${index}`} className="trace-step-card">
-                <div className="trace-step-top">
-                  <div className="trace-step-identity">
-                    <span className={getGroupClass(step.group)}>
-                      <CampaignNodeIcon kind={step.kind} size={12} />
+          <div className="aud-timeline">
+            {selectedRun.steps.map((step, index) => {
+              const isLast = index === selectedRun.steps.length - 1;
+              return (
+                <div key={`${step.nodeId}-${index}`} className="aud-step-row">
+                  <div className="aud-rail-col">
+                    <span className={`aud-step-dot aud-dot-${step.group}`}>
+                      <CampaignNodeIcon kind={step.kind} size={11} />
                     </span>
-                    <span className="trace-step-title">{step.nodeTitle}</span>
+                    {!isLast ? <span className="aud-rail-line" /> : null}
                   </div>
-                  <span className={`trace-outcome trace-outcome-${step.status}`}>
-                    {step.status}
-                  </span>
+                  <div className="aud-step-card">
+                    <div className="aud-step-head">
+                      <span className="aud-step-name">{step.nodeTitle}</span>
+                      <span className={`aud-step-pill aud-pill-${step.status}`}>
+                        {step.status}
+                      </span>
+                    </div>
+                    <span className="aud-step-time">{step.executedAt}</span>
+                    <code className="aud-step-code">{step.summary}</code>
+                    {step.errorReason ? (
+                      <p className="aud-step-err">{step.errorReason}</p>
+                    ) : null}
+                  </div>
                 </div>
-                <span className="trace-step-time">{step.executedAt}</span>
-                <code className="trace-step-summary">{step.summary}</code>
-                {step.errorReason ? (
-                  <p className="trace-step-error">{step.errorReason}</p>
-                ) : null}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </aside>
       ) : null}

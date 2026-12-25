@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { DataTable, type DataTableColumn } from "../../../../components/DataTable/DataTable";
+import { StudioSelect } from "../../../../components/StudioSelect/StudioSelect";
 import {
   campaignAgentFilterOptions,
   campaignGoalOptions,
@@ -7,8 +9,14 @@ import {
   campaignTemplates,
   campaignTimezoneOptions,
 } from "../../../../data/workspace/campaignsData";
+import { IntegrationBrandMark } from "../../../../icons/brand/IntegrationIcons";
 import { SearchIcon } from "../../../../icons/ui/GeneralIcons";
 import { MoreDotsIcon } from "../../../../icons/workspace/CampaignIcons";
+import {
+  CampaignFlowPreviewSvg,
+  ViewGridIcon,
+  ViewListIcon,
+} from "../../../../icons/workspace/CampaignVisuals";
 import type {
   CampaignItem,
   CampaignSetupType,
@@ -30,20 +38,40 @@ interface CampaignListViewProps {
   onArchiveCampaign: (campaignId: string) => void;
 }
 
-function getStatusClassName(status: CampaignStatus): string {
+function getStatusClass(status: CampaignStatus): string {
   if (status === "Active") {
-    return "campaign-status-pill campaign-status-active";
-  }
-  if (status === "Scheduled") {
-    return "campaign-status-pill campaign-status-scheduled";
+    return "cmp-badge cmp-badge-active";
   }
   if (status === "Paused") {
-    return "campaign-status-pill campaign-status-paused";
+    return "cmp-badge cmp-badge-paused";
+  }
+  if (status === "Scheduled") {
+    return "cmp-badge cmp-badge-info";
   }
   if (status === "Completed") {
-    return "campaign-status-pill campaign-status-completed";
+    return "cmp-badge cmp-badge-accent";
   }
-  return "campaign-status-pill campaign-status-idle";
+  return "cmp-badge cmp-badge-idle";
+}
+
+function renderChannelMarks(campaign: CampaignItem) {
+  const hasWa =
+    campaign.sources.some((s) => s.toLowerCase().includes("whatsapp")) ||
+    campaign.nodes.some((n) => n.kind === "whatsapp-template");
+  const hasVoice =
+    campaign.sources.some((s) => s.toLowerCase().includes("call")) ||
+    campaign.nodes.some((n) => n.kind === "phone-call");
+  const hasHook = campaign.sources.some((s) =>
+    s.toLowerCase().includes("webhook"),
+  );
+
+  return (
+    <div className="cmp-marks">
+      {hasWa ? <IntegrationBrandMark brand="whatsapp" size={14} /> : null}
+      {hasVoice ? <IntegrationBrandMark brand="voice" size={14} /> : null}
+      {hasHook ? <IntegrationBrandMark brand="mcp" size={14} /> : null}
+    </div>
+  );
 }
 
 export function CampaignListView({
@@ -58,12 +86,17 @@ export function CampaignListView({
   const [goalFilter, setGoalFilter] = useState("All");
   const [sourceFilter, setSourceFilter] = useState("All");
   const [agentFilter, setAgentFilter] = useState("All");
+  const [displayMode, setDisplayMode] = useState<"grid" | "table">("grid");
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
-  const [newTimezone, setNewTimezone] = useState(campaignTimezoneOptions[0] ?? "Asia/Kolkata (IST)");
+  const [newTimezone, setNewTimezone] = useState(
+    campaignTimezoneOptions[0] ?? "Asia/Kolkata (IST)",
+  );
   const [newSetupType, setNewSetupType] = useState<CampaignSetupType>("Workflow");
-  const [newTemplateId, setNewTemplateId] = useState(campaignTemplates[0]?.id ?? "");
+  const [newTemplateId, setNewTemplateId] = useState(
+    campaignTemplates[0]?.id ?? "",
+  );
 
   const filteredCampaigns = campaigns.filter((item) => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -86,6 +119,131 @@ export function CampaignListView({
     );
   });
 
+  const tableColumns: DataTableColumn<CampaignItem>[] = [
+    {
+      key: "name",
+      header: "Campaign",
+      widthClass: "wide",
+      render: (campaign) => (
+        <div className="cmp-table-name-cell">
+          <span className="cmp-table-name">{campaign.name}</span>
+          <span className="cmp-table-sub">{campaign.timezone}</span>
+        </div>
+      ),
+    },
+    {
+      key: "agent",
+      header: "Agent",
+      render: (campaign) => (
+        <span className="cmp-agent-label">{campaign.agentLabel}</span>
+      ),
+    },
+    {
+      key: "channels",
+      header: "Channels",
+      render: (campaign) => renderChannelMarks(campaign),
+    },
+    {
+      key: "sources",
+      header: "Trigger Sources",
+      render: (campaign) => (
+        <div className="cmp-source-list">
+          {campaign.sources.map((src) => (
+            <span key={src} className="cmp-source-tag">
+              {src}
+            </span>
+          ))}
+        </div>
+      ),
+    },
+    {
+      key: "volume",
+      header: "Contacts / Runs",
+      render: (campaign) => (
+        <div className="cmp-table-name-cell">
+          <span className="cmp-table-name">{campaign.uniqueContacts} contacts</span>
+          <span className="cmp-table-sub">{campaign.totalRuns} runs</span>
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (campaign) => (
+        <span className={getStatusClass(campaign.status)}>
+          <span className="cmp-badge-dot" aria-hidden="true" />
+          <span>{campaign.status}</span>
+        </span>
+      ),
+    },
+    {
+      key: "action",
+      header: "",
+      align: "right",
+      widthClass: "narrow",
+      render: (campaign) => (
+        <div
+          className="cmp-row-action-wrap"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="cmp-dots-btn"
+            aria-label={`Actions for ${campaign.name}`}
+            onClick={() =>
+              setOpenMenuId((current) =>
+                current === campaign.id ? null : campaign.id,
+              )
+            }
+          >
+            <MoreDotsIcon />
+          </button>
+          {openMenuId === campaign.id ? (
+            <div className="cmp-row-menu">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenMenuId(null);
+                  onOpenCampaign(campaign.id, "workflow");
+                }}
+              >
+                Open canvas
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenMenuId(null);
+                  onOpenCampaign(campaign.id, "details");
+                }}
+              >
+                View details
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenMenuId(null);
+                  onDuplicateCampaign(campaign.id);
+                }}
+              >
+                Duplicate
+              </button>
+              <button
+                type="button"
+                className="cmp-row-menu-danger"
+                onClick={() => {
+                  setOpenMenuId(null);
+                  onArchiveCampaign(campaign.id);
+                }}
+              >
+                Archive
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ),
+    },
+  ];
+
   function handleSubmitCreate(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const cleanName = newName.trim();
@@ -98,263 +256,198 @@ export function CampaignListView({
   }
 
   return (
-    <div className="campaign-list-canvas">
-      <div className="campaign-list-header">
+    <div className="cmp-list-shell">
+      <div className="cmp-list-header">
         <div>
-          <h1 className="campaign-list-heading">Campaigns</h1>
-          <p className="campaign-list-subheading">
-            Build multi-step voice and WhatsApp outreach flows with live execution traces.
+          <h1 className="cmp-list-heading">Campaigns</h1>
+          <p className="cmp-list-sub">
+            Voice and WhatsApp automation flows built from reusable node graphs.
           </p>
         </div>
 
         <button
           type="button"
-          className="button-solid-white"
+          className="workspace-new-workflow-button"
           onClick={() => setIsCreateOpen(true)}
         >
           + New campaign
         </button>
       </div>
 
-      <div className="campaign-list-toolbar">
-        <div className="campaign-search-field">
-          <SearchIcon size={14} />
-          <input
-            type="text"
-            className="campaign-search-input"
-            placeholder="Search campaigns by name or agent"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+      <div className="cmp-list-toolbar">
+        <div className="cmp-toolbar-left">
+          <div className="workspace-search-box">
+            <SearchIcon size={14} />
+            <input
+              type="text"
+              className="workspace-search-input"
+              placeholder="Search campaigns"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+
+          <div className="workspace-category-tabs" role="tablist" aria-label="Campaign status">
+            {campaignStatusOptions.slice(0, 5).map((status) => (
+              <button
+                key={status}
+                type="button"
+                role="tab"
+                aria-selected={statusFilter === status}
+                className={
+                  statusFilter === status
+                    ? "workspace-category-tab workspace-category-tab-active"
+                    : "workspace-category-tab"
+                }
+                onClick={() => setStatusFilter(status)}
+              >
+                {status}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="cmp-toolbar-right">
+          <StudioSelect
+            compact
+            label="Source"
+            value={sourceFilter}
+            options={campaignSourceOptions.map((item) => ({
+              value: item,
+              label: item === "All" ? "All sources" : item,
+            }))}
+            onChange={setSourceFilter}
           />
-        </div>
+          <StudioSelect
+            compact
+            label="Goal"
+            value={goalFilter}
+            options={campaignGoalOptions.map((item) => ({
+              value: item,
+              label: item === "All" ? "All goals" : item,
+            }))}
+            onChange={setGoalFilter}
+          />
+          <StudioSelect
+            compact
+            label="Agent"
+            value={agentFilter}
+            options={campaignAgentFilterOptions.map((item) => ({
+              value: item,
+              label: item === "All" ? "All agents" : item,
+            }))}
+            onChange={setAgentFilter}
+          />
 
-        <div className="campaign-filter-row">
-          <label className="campaign-filter-control">
-            <span className="campaign-filter-label">Status</span>
-            <select
-              className="campaign-filter-select"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as CampaignStatus | "All")
+          <div className="cmp-view-switch" role="tablist" aria-label="View mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={displayMode === "grid"}
+              title="Card view"
+              className={
+                displayMode === "grid"
+                  ? "cmp-view-btn cmp-view-btn-active"
+                  : "cmp-view-btn"
               }
+              onClick={() => setDisplayMode("grid")}
             >
-              {campaignStatusOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option === "All" ? "All statuses" : option}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="campaign-filter-control">
-            <span className="campaign-filter-label">Goal</span>
-            <select
-              className="campaign-filter-select"
-              value={goalFilter}
-              onChange={(event) => setGoalFilter(event.target.value)}
+              <ViewGridIcon />
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={displayMode === "table"}
+              title="Table view"
+              className={
+                displayMode === "table"
+                  ? "cmp-view-btn cmp-view-btn-active"
+                  : "cmp-view-btn"
+              }
+              onClick={() => setDisplayMode("table")}
             >
-              {campaignGoalOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option === "All" ? "All goals" : option}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="campaign-filter-control">
-            <span className="campaign-filter-label">Source</span>
-            <select
-              className="campaign-filter-select"
-              value={sourceFilter}
-              onChange={(event) => setSourceFilter(event.target.value)}
-            >
-              {campaignSourceOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option === "All" ? "All sources" : option}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="campaign-filter-control">
-            <span className="campaign-filter-label">Agent</span>
-            <select
-              className="campaign-filter-select"
-              value={agentFilter}
-              onChange={(event) => setAgentFilter(event.target.value)}
-            >
-              {campaignAgentFilterOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option === "All" ? "All agents" : option}
-                </option>
-              ))}
-            </select>
-          </label>
+              <ViewListIcon />
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="campaign-table-shell">
-        <table className="campaign-table">
-          <thead>
-            <tr>
-              <th>Campaign</th>
-              <th>Agent</th>
-              <th>Goal</th>
-              <th>Contacts / Runs</th>
-              <th>Trigger Sources</th>
-              <th>Created</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredCampaigns.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="campaign-empty-cell">
-                  No campaigns match the active filters.
-                </td>
-              </tr>
-            ) : (
-              filteredCampaigns.map((campaign) => (
-                <tr key={campaign.id} className="campaign-table-row">
-                  <td>
-                    <button
-                      type="button"
-                      className="campaign-name-button"
-                      onClick={() => onOpenCampaign(campaign.id, "workflow")}
-                    >
-                      {campaign.name}
-                    </button>
-                  </td>
-                  <td>
-                    <div className="campaign-agent-cell">
-                      <span
-                        className={
-                          campaign.agentLabel === "Configured per node"
-                            ? "campaign-agent-pill"
-                            : "campaign-agent-text"
-                        }
-                      >
-                        {campaign.agentLabel}
-                      </span>
-                      {campaign.agentBadge ? (
-                        <span className="campaign-agent-badge">
-                          {campaign.agentBadge}
-                        </span>
-                      ) : null}
-                    </div>
-                  </td>
-                  <td className="campaign-muted-cell">{campaign.goal}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="campaign-metric-link"
-                      onClick={() => onOpenCampaign(campaign.id, "audience")}
-                    >
-                      <span className="campaign-metric-strong">
-                        {campaign.uniqueContacts} contacts
-                      </span>
-                      <span className="campaign-metric-sub">
-                        {campaign.totalRuns} runs
-                      </span>
-                    </button>
-                  </td>
-                  <td>
-                    <div className="campaign-source-pills">
-                      {campaign.sources.map((source) => (
-                        <span key={source} className="campaign-source-pill">
-                          {source}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="campaign-muted-cell">{campaign.createdAt}</td>
-                  <td>
-                    <span className={getStatusClassName(campaign.status)}>
-                      {campaign.status}
-                    </span>
-                  </td>
-                  <td className="campaign-action-cell">
-                    <button
-                      type="button"
-                      className="campaign-row-menu-button"
-                      aria-label={`Actions for ${campaign.name}`}
-                      onClick={() =>
-                        setOpenMenuId((current) =>
-                          current === campaign.id ? null : campaign.id,
-                        )
-                      }
-                    >
-                      <MoreDotsIcon />
-                    </button>
+      {displayMode === "grid" ? (
+        <div className="cmp-cards-grid">
+          {filteredCampaigns.map((campaign) => (
+            <button
+              key={campaign.id}
+              type="button"
+              className="cmp-card"
+              onClick={() => onOpenCampaign(campaign.id, "workflow")}
+            >
+              <div className="cmp-card-top">
+                <span className={getStatusClass(campaign.status)}>
+                  <span className="cmp-badge-dot" aria-hidden="true" />
+                  <span>{campaign.status}</span>
+                </span>
+                {renderChannelMarks(campaign)}
+              </div>
 
-                    {openMenuId === campaign.id ? (
-                      <div className="campaign-row-menu">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenuId(null);
-                            onOpenCampaign(campaign.id, "details");
-                          }}
-                        >
-                          View details
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenuId(null);
-                            onOpenCampaign(campaign.id, "workflow");
-                          }}
-                        >
-                          Edit workflow
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenuId(null);
-                            onDuplicateCampaign(campaign.id);
-                          }}
-                        >
-                          Duplicate
-                        </button>
-                        <button
-                          type="button"
-                          className="campaign-row-menu-danger"
-                          onClick={() => {
-                            setOpenMenuId(null);
-                            onArchiveCampaign(campaign.id);
-                          }}
-                        >
-                          Archive
-                        </button>
-                      </div>
-                    ) : null}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              <div className="cmp-card-preview">
+                <CampaignFlowPreviewSvg
+                  variant={campaign.setupType === "Workflow" ? "workflow" : "inbound"}
+                />
+              </div>
 
-        <div className="campaign-table-footer">
-          <span>
-            Showing {filteredCampaigns.length} of {campaigns.length}{" "}
-            {campaigns.length === 1 ? "campaign" : "campaigns"}
-          </span>
-          <span className="campaign-footer-note">
-            Outbound window: 9:00 AM – 8:00 PM local · Inbound triggers run 24/7
-          </span>
+              <div className="cmp-card-copy">
+                <h2 className="cmp-card-title">{campaign.name}</h2>
+                <p className="cmp-card-meta">
+                  {campaign.agentLabel} · {campaign.nodes.length} nodes ·{" "}
+                  {campaign.sources.join(" + ")}
+                </p>
+              </div>
+
+              <div className="cmp-card-footer">
+                <div className="cmp-card-stats">
+                  <span className="cmp-card-stat-primary">
+                    {campaign.uniqueContacts} contacts
+                  </span>
+                  <span className="cmp-card-stat-sep">·</span>
+                  <span>{campaign.totalRuns} runs</span>
+                </div>
+                <span className="cmp-card-tag">{campaign.setupType}</span>
+              </div>
+            </button>
+          ))}
+
+          <button
+            type="button"
+            className="cmp-card cmp-card-create"
+            onClick={() => setIsCreateOpen(true)}
+          >
+            <span className="cmp-create-plus">+</span>
+            <span className="cmp-create-title">Create campaign</span>
+            <span className="cmp-create-desc">
+              Start from a Service, Sales, or Education flow template.
+            </span>
+          </button>
         </div>
-      </div>
+      ) : (
+        <DataTable
+          columns={tableColumns}
+          rows={filteredCampaigns}
+          getRowKey={(item) => item.id}
+          onRowClick={(item) => onOpenCampaign(item.id, "workflow")}
+          emptyMessage="No campaigns match the active filters."
+          footerLeft={`Showing ${filteredCampaigns.length} of ${campaigns.length} campaigns`}
+          footerRight="Outbound window: 9:00 AM – 8:00 PM local · Inbound triggers run 24/7"
+        />
+      )}
 
       {isCreateOpen ? (
-        <div className="campaign-modal-backdrop">
-          <div className="campaign-modal-card" role="dialog" aria-modal="true">
-            <div className="campaign-modal-header">
+        <div className="cmp-modal-backdrop">
+          <div className="cmp-modal-card" role="dialog" aria-modal="true">
+            <div className="cmp-modal-header">
               <div>
-                <h2 className="campaign-modal-title">Create campaign</h2>
-                <p className="campaign-modal-subtitle">
-                  Pick a setup mode and optional starter template in one step.
+                <h2 className="cmp-modal-title">Create campaign</h2>
+                <p className="cmp-modal-subtitle">
+                  Configure name, timezone, setup mode, and starter template in one step.
                 </p>
               </div>
               <button
@@ -366,50 +459,47 @@ export function CampaignListView({
               </button>
             </div>
 
-            <form className="campaign-modal-form" onSubmit={handleSubmitCreate}>
-              <label className="campaign-field-group">
-                <span className="campaign-field-label">Campaign name</span>
+            <form className="cmp-modal-form" onSubmit={handleSubmitCreate}>
+              <label className="cmp-field-group">
+                <span className="cmp-field-label">Campaign name</span>
                 <input
                   type="text"
                   autoFocus
                   required
-                  className="campaign-field-input"
+                  className="cmp-field-input"
                   placeholder="e.g. post-repair-followup"
                   value={newName}
                   onChange={(event) => setNewName(event.target.value)}
                 />
               </label>
 
-              <label className="campaign-field-group">
-                <span className="campaign-field-label">Region / Timezone</span>
-                <select
-                  className="campaign-field-input"
+              <div className="cmp-field-group">
+                <span className="cmp-field-label">Region / Timezone</span>
+                <StudioSelect
                   value={newTimezone}
-                  onChange={(event) => setNewTimezone(event.target.value)}
-                >
-                  {campaignTimezoneOptions.map((tz) => (
-                    <option key={tz} value={tz}>
-                      {tz}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  options={campaignTimezoneOptions.map((tz) => ({
+                    value: tz,
+                    label: tz,
+                  }))}
+                  onChange={setNewTimezone}
+                />
+              </div>
 
-              <div className="campaign-field-group">
-                <span className="campaign-field-label">Setup mode</span>
-                <div className="campaign-setup-grid">
+              <div className="cmp-field-group">
+                <span className="cmp-field-label">Setup mode</span>
+                <div className="cmp-setup-grid">
                   <button
                     type="button"
                     className={
                       newSetupType === "Workflow"
-                        ? "campaign-setup-option campaign-setup-option-active"
-                        : "campaign-setup-option"
+                        ? "cmp-setup-option cmp-setup-option-active"
+                        : "cmp-setup-option"
                     }
                     onClick={() => setNewSetupType("Workflow")}
                   >
-                    <span className="campaign-setup-title">Workflow setup</span>
-                    <span className="campaign-setup-desc">
-                      Multi-step canvas with triggers, calls, routers, and WhatsApp follow-ups.
+                    <span className="cmp-setup-title">Workflow setup</span>
+                    <span className="cmp-setup-desc">
+                      Multi-step graph with triggers, calls, routers, and WhatsApp nodes.
                     </span>
                   </button>
 
@@ -417,37 +507,34 @@ export function CampaignListView({
                     type="button"
                     className={
                       newSetupType === "Standard"
-                        ? "campaign-setup-option campaign-setup-option-active"
-                        : "campaign-setup-option"
+                        ? "cmp-setup-option cmp-setup-option-active"
+                        : "cmp-setup-option"
                     }
                     onClick={() => setNewSetupType("Standard")}
                   >
-                    <span className="campaign-setup-title">Standard setup</span>
-                    <span className="campaign-setup-desc">
-                      Single voice call or WhatsApp template blast per contact.
+                    <span className="cmp-setup-title">Standard setup</span>
+                    <span className="cmp-setup-desc">
+                      Single voice call or WhatsApp template per contact.
                     </span>
                   </button>
                 </div>
               </div>
 
               {newSetupType === "Workflow" ? (
-                <label className="campaign-field-group">
-                  <span className="campaign-field-label">Starter template</span>
-                  <select
-                    className="campaign-field-input"
+                <div className="cmp-field-group">
+                  <span className="cmp-field-label">Starter template</span>
+                  <StudioSelect
                     value={newTemplateId}
-                    onChange={(event) => setNewTemplateId(event.target.value)}
-                  >
-                    {campaignTemplates.map((tpl) => (
-                      <option key={tpl.id} value={tpl.id}>
-                        {tpl.title} ({tpl.category})
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    options={campaignTemplates.map((tpl) => ({
+                      value: tpl.id,
+                      label: `${tpl.title} (${tpl.category})`,
+                    }))}
+                    onChange={setNewTemplateId}
+                  />
+                </div>
               ) : null}
 
-              <div className="campaign-modal-actions">
+              <div className="cmp-modal-actions">
                 <button
                   type="button"
                   className="button-glass"
