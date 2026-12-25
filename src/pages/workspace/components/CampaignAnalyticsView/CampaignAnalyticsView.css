@@ -1,0 +1,245 @@
+.analytics-stack {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.analytics-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.analytics-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.analytics-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.analytics-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.analytics-kpi-card {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+}
+
+.analytics-kpi-danger {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-soft);
+  cursor: pointer;
+}
+
+.analytics-kpi-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.analytics-kpi-value {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.analytics-kpi-note {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.analytics-section-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+.analytics-section-head {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border-faint);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.analytics-section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.analytics-group-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.analytics-group-voice {
+  background: var(--node-trigger-soft);
+  color: var(--node-trigger);
+}
+
+.analytics-group-wa {
+  background: var(--node-outbound-soft);
+  color: var(--node-outbound);
+}
+
+.analytics-section-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.analytics-section-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.analytics-attempted-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--status-success-border);
+  background: var(--status-success-soft);
+  color: var(--status-success);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.analytics-table-scroll {
+  overflow-x: auto;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.analytics-table th {
+  text-align: left;
+  padding: 11px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border-faint);
+  white-space: nowrap;
+}
+
+.analytics-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-faint);
+  white-space: nowrap;
+}
+
+.analytics-node-name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.analytics-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-muted);
+}
+
+.metric-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 12px;
+  margin-right: 6px;
+}
+
+.metric-success {
+  background: var(--status-success-soft);
+  color: var(--status-success);
+}
+
+.metric-warning {
+  background: var(--status-warning-soft);
+  color: var(--status-warning);
+}
+
+.metric-info {
+  background: var(--status-info-soft);
+  color: var(--status-info);
+}
+
+.metric-danger {
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
+}
+
+.metric-accent {
+  background: var(--accent-lavender-soft);
+  color: var(--accent-code);
+}
+
+.metric-neutral {
+  background: var(--status-neutral-soft);
+  color: var(--text-secondary);
+}
+
+.metric-pct {
+  color: var(--text-dim);
+  font-size: 11.5px;
+}
+
+.metric-pct-danger {
+  color: var(--status-danger);
+  font-size: 11.5px;
+}
+
+.metric-drill-button {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.metric-drill-button:hover {
+  background: var(--status-danger-soft);
+}
+
+.analytics-reason-cell {
+  white-space: normal;
+  min-width: 220px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}

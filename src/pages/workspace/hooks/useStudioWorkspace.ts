@@ -46,6 +46,11 @@ export function useStudioWorkspace(onOpenHelp: () => void) {
       handleOpenNewWorkflow();
       return;
     }
+    if (navId === "campaigns") {
+      setMode("campaigns");
+      setActiveEditorPipeline(null);
+      return;
+    }
     if (navId === "templates") {
       setMode("workflows");
       setActiveEditorPipeline(null);

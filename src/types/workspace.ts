@@ -4,7 +4,7 @@ import type {
   StarterPromptIconName,
 } from "./icons";
 
-export type WorkspaceMode = "chat" | "workflows";
+export type WorkspaceMode = "chat" | "campaigns" | "workflows";
 
 export type TemplateCategory = "All" | "Build" | "Review" | "Test" | "Security";
 

@@ -52,6 +52,15 @@ export function SidebarNavIcon({ id }: SidebarNavIconProps) {
     );
   }
 
+  if (id === "campaigns") {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2.6 8.8L12.6 4.2V11.8L2.6 8.8Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+        <path d="M4.6 9.5L5.4 12.8" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   if (id === "templates") {
     return (
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
