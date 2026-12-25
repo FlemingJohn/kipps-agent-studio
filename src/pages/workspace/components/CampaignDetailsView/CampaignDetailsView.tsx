@@ -124,7 +124,6 @@ export function CampaignDetailsView({
             return (
               <div key={group} className="det-group-box">
                 <div className="det-group-head">
-                  <span className={`det-group-dot det-dot-${group}`} />
                   <span className="det-group-label">
                     {campaignNodeGroupLabels[group] ?? group}
                   </span>
@@ -133,7 +132,7 @@ export function CampaignDetailsView({
                 <div className="det-node-list">
                   {groupNodes.map((node) => (
                     <div key={node.id} className="det-node-row">
-                      <span className={`det-node-icon det-icon-${group}`}>
+                      <span className="det-node-icon">
                         <CampaignNodeIcon kind={node.kind} size={12} />
                       </span>
                       <div className="det-node-copy">

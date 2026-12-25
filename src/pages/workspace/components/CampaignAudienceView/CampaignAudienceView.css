@@ -225,30 +225,19 @@
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
+  color: rgba(248, 250, 252, 0.78);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.aud-dot-triggers {
-  color: var(--node-trigger);
-}
-
-.aud-dot-outbound {
-  color: var(--node-outbound);
-}
-
-.aud-dot-notify {
-  color: var(--node-notify);
-}
-
-.aud-dot-logic {
-  color: var(--accent-lavender);
-}
-
+.aud-dot-triggers,
+.aud-dot-outbound,
+.aud-dot-notify,
+.aud-dot-logic,
 .aud-dot-writeback {
-  color: var(--node-writeback);
+  color: rgba(248, 250, 252, 0.78);
 }
 
 .aud-rail-line {

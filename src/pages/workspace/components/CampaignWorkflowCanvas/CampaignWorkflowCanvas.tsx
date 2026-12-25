@@ -5,28 +5,29 @@ import {
   campaignDelayOptions,
   campaignDialFormatOptions,
   campaignHttpMethodOptions,
-  campaignNodeGroupLabels,
   campaignNodePalette,
   campaignOperatorOptions,
   campaignPhoneNumberOptions,
   campaignTemplateOptions,
   campaignTemplates,
 } from "../../../../data/workspace/campaignsData";
-import {
-  CampaignNodeIcon,
-  CheckCircleIcon,
-  TrashIcon,
-} from "../../../../icons/workspace/CampaignIcons";
-import { ConnectorArrowSvg } from "../../../../icons/workspace/CampaignVisuals";
+import { CheckCircleIcon, TrashIcon } from "../../../../icons/workspace/CampaignIcons";
 import {
   AlertTriangleIcon,
+  EditorCategoryIcon,
+  EditorNodeBadgeIcon,
   HandToolIcon,
   PointerToolIcon,
   RedoIcon,
   UndoIcon,
 } from "../../../../icons/workspace/WorkflowEditorIcons";
-import type { CampaignWorkflowNode } from "../../../../types/campaigns";
+import type {
+  CampaignNodeGroup,
+  CampaignWorkflowNode,
+} from "../../../../types/campaigns";
+import type { WorkflowEditorNodeKind } from "../../../../types/workflowEditor";
 import { useCampaignWorkflow } from "./useCampaignWorkflow";
+import "../WorkspaceWorkflowEditor/WorkspaceWorkflowEditor.css";
 import "./CampaignWorkflowCanvas.css";
 
 interface CampaignWorkflowCanvasProps {
@@ -42,24 +43,78 @@ const laneOrder: Array<{
   {
     id: "inbound",
     label: "Inbound & Routing",
-    description: "Webhook triggers and status conditions",
+    description: "Webhook triggers and condition checks",
   },
   {
     id: "voice",
     label: "Voice Follow-up",
-    description: "Guided calls, retries, and alerts",
+    description: "AI voice calls, retries, and escalation alerts",
   },
   {
     id: "whatsapp",
     label: "WhatsApp & Escalation",
-    description: "Approved Meta templates and escalations",
+    description: "Approved Meta templates and team alerts",
   },
   {
     id: "guardrail",
     label: "Post-call & Audit Guardrails",
-    description: "Conversation-end hooks and CRM sync",
+    description: "Conversation-end triggers and CRM write-backs",
   },
 ];
+
+function mapGroupToEditorKind(group: CampaignNodeGroup): WorkflowEditorNodeKind {
+  if (group === "triggers") {
+    return "trigger";
+  }
+  if (group === "outbound") {
+    return "agent";
+  }
+  if (group === "logic") {
+    return "condition";
+  }
+  return "action";
+}
+
+function getCategoryLabel(group: CampaignNodeGroup): string {
+  if (group === "triggers") {
+    return "Trigger";
+  }
+  if (group === "outbound") {
+    return "Agent";
+  }
+  if (group === "logic") {
+    return "Condition";
+  }
+  return "Action";
+}
+
+function getNodeRows(node: CampaignWorkflowNode): Array<{ label: string; value: string }> {
+  const rows: Array<{ label: string; value: string }> = [];
+  if (node.kind === "router") {
+    rows.push({ label: "Field", value: node.config.contactField ?? "unset" });
+    rows.push({ label: "Match", value: `${node.config.operator ?? "equals"}` });
+    rows.push({ label: "Branches", value: "True / False" });
+    return rows;
+  }
+  if (node.kind === "phone-call") {
+    rows.push({ label: "Agent", value: node.config.agent ?? "Unassigned" });
+    rows.push({ label: "Delay", value: node.config.delay ?? "None" });
+    rows.push({ label: "Outcomes", value: `${node.ports.length} routes` });
+    return rows;
+  }
+  if (node.kind === "whatsapp-template" || node.kind === "whatsapp-notification") {
+    rows.push({ label: "Template", value: node.config.templateName ?? "unset" });
+    rows.push({ label: "Delay", value: node.config.delay ?? "None" });
+    return rows;
+  }
+  if (node.kind === "api-webhook" || node.kind === "writeback-crm") {
+    rows.push({ label: "Method", value: node.config.httpMethod ?? "POST" });
+    rows.push({ label: "Fields", value: `${node.config.mappedFieldsCount ?? 0} mapped` });
+    return rows;
+  }
+  rows.push({ label: "Outputs", value: `${node.ports.length} port${node.ports.length === 1 ? "" : "s"}` });
+  return rows;
+}
 
 export function CampaignWorkflowCanvas({
   initialNodes,
@@ -230,6 +285,7 @@ export function CampaignWorkflowCanvas({
             <div className="cwf-palette-groups">
               {campaignNodePalette.map((group) => {
                 const isExpanded = wf.expandedGroup === group.id;
+                const mappedKind = mapGroupToEditorKind(group.id);
                 return (
                   <div key={group.id} className="cwf-palette-group">
                     <button
@@ -240,7 +296,7 @@ export function CampaignWorkflowCanvas({
                       }
                     >
                       <span className="cwf-group-label-wrap">
-                        <span className={`cwf-group-dot cwf-dot-${group.id}`} />
+                        <EditorCategoryIcon kind={mappedKind} />
                         <span className="cwf-group-label">{group.label}</span>
                       </span>
                       <span className="cwf-group-meta">
@@ -257,10 +313,8 @@ export function CampaignWorkflowCanvas({
                             className="cwf-palette-card"
                             onClick={() => wf.addNodeFromPalette(item)}
                           >
-                            <span
-                              className={`cwf-palette-icon cwf-tint-${item.group}`}
-                            >
-                              <CampaignNodeIcon kind={item.kind} size={13} />
+                            <span className="cwf-palette-icon">
+                              <EditorNodeBadgeIcon kind={mappedKind} />
                             </span>
                             <div className="cwf-palette-copy">
                               <span className="cwf-palette-name">
@@ -280,7 +334,7 @@ export function CampaignWorkflowCanvas({
             </div>
 
             <p className="cwf-palette-tip">
-              Click a node to append it and configure settings on the right.
+              Click a node to append it and configure fields on the right.
             </p>
           </aside>
         ) : null}
@@ -314,6 +368,9 @@ export function CampaignWorkflowCanvas({
                     {laneNodes.map((node, index) => {
                       const isSelected = wf.selectedNodeId === node.id;
                       const hasNext = index < laneNodes.length - 1;
+                      const mappedKind = mapGroupToEditorKind(node.group);
+                      const rows = getNodeRows(node);
+
                       return (
                         <div key={node.id} className="cwf-node-step">
                           <div
@@ -321,8 +378,8 @@ export function CampaignWorkflowCanvas({
                             tabIndex={0}
                             className={
                               isSelected
-                                ? "cwf-node-card cwf-node-card-selected"
-                                : "cwf-node-card"
+                                ? "workflow-editor-card workflow-editor-card-selected"
+                                : "workflow-editor-card"
                             }
                             onClick={() => wf.setSelectedNodeId(node.id)}
                             onKeyDown={(event) => {
@@ -332,16 +389,16 @@ export function CampaignWorkflowCanvas({
                             }}
                           >
                             {index > 0 ? (
-                              <span className="cwf-port-anchor cwf-port-left" aria-hidden="true" />
+                              <span className="editor-port editor-port-left" aria-hidden="true" />
                             ) : null}
                             {hasNext ? (
-                              <span className="cwf-port-anchor cwf-port-right" aria-hidden="true" />
+                              <span className="editor-port editor-port-right" aria-hidden="true" />
                             ) : null}
 
-                            <div className="cwf-card-topbar">
-                              <span className={`cwf-card-cat cwf-tint-${node.group}`}>
-                                <CampaignNodeIcon kind={node.kind} size={11} />
-                                <span>{campaignNodeGroupLabels[node.group] ?? node.group}</span>
+                            <div className="editor-card-topbar cwf-existing-topbar">
+                              <span className="cwf-existing-cat">
+                                <EditorCategoryIcon kind={mappedKind} />
+                                <span>{getCategoryLabel(node.group)}</span>
                               </span>
                               <button
                                 type="button"
@@ -356,43 +413,31 @@ export function CampaignWorkflowCanvas({
                               </button>
                             </div>
 
-                            <div className="cwf-card-main">
-                              <span className="cwf-card-icon-box">
-                                <CampaignNodeIcon kind={node.kind} size={14} />
-                              </span>
-                              <div className="cwf-card-copy">
-                                <span className="cwf-card-title">{node.title}</span>
-                                <span className="cwf-card-subtitle">{node.subtitle}</span>
+                            <div className="editor-card-body">
+                              <div className="editor-card-icon-box">
+                                <EditorNodeBadgeIcon kind={mappedKind} />
+                              </div>
+                              <div className="editor-card-copy">
+                                <span className="editor-card-title">{node.title}</span>
+                                <span className="editor-card-subtitle">{node.subtitle}</span>
                               </div>
                             </div>
 
-                            <div className="cwf-card-rows">
-                              {node.config.httpMethod ? (
-                                <div className="cwf-card-kv">
-                                  <span>Method</span>
-                                  <code>{node.config.httpMethod}</code>
+                            <div className="editor-card-rows">
+                              {rows.map((row) => (
+                                <div key={row.label} className="editor-card-row">
+                                  <span className="editor-card-row-label">{row.label}</span>
+                                  <span className="editor-card-row-value">{row.value}</span>
                                 </div>
-                              ) : null}
-                              {node.config.delay ? (
-                                <div className="cwf-card-kv">
-                                  <span>Delay</span>
-                                  <strong>{node.config.delay}</strong>
-                                </div>
-                              ) : null}
-                              <div className="cwf-ports-list">
-                                {node.ports.map((port) => (
-                                  <span
-                                    key={port.id}
-                                    className={`cwf-port-chip cwf-port-${port.tone}`}
-                                  >
-                                    {port.label}
-                                  </span>
-                                ))}
-                              </div>
+                              ))}
                             </div>
                           </div>
 
-                          {hasNext ? <ConnectorArrowSvg /> : null}
+                          {hasNext ? (
+                            <div className="cwf-existing-connector" aria-hidden="true">
+                              <span className="editor-connector-line" />
+                            </div>
+                          ) : null}
                         </div>
                       );
                     })}
@@ -408,9 +453,7 @@ export function CampaignWorkflowCanvas({
             <div className="cwf-inspector-header">
               <div>
                 <h3 className="cwf-inspector-title">Configure node</h3>
-                <span className={`cwf-inspector-type cwf-tint-${wf.selectedNode.group}`}>
-                  {wf.selectedNode.kind}
-                </span>
+                <span className="cwf-inspector-type">{wf.selectedNode.kind}</span>
               </div>
               <button
                 type="button"
@@ -434,7 +477,7 @@ export function CampaignWorkflowCanvas({
               {wf.selectedNode.kind === "router" ? (
                 <>
                   <p className="cwf-inspector-note">
-                    Evaluates a contact field and branches TRUE or FALSE.
+                    Evaluates a contact field and branches True or False.
                   </p>
                   <label className="cwf-field">
                     <span>Contact field</span>
@@ -517,7 +560,7 @@ export function CampaignWorkflowCanvas({
                       }
                     />
                   </div>
-                  <div className="cwf-field cwf-field-highlight">
+                  <div className="cwf-field">
                     <span>Delay before dialing</span>
                     <StudioSelect
                       value={wf.selectedNode.config.delay ?? "None"}

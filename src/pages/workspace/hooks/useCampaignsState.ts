@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   createWorkflowFromTemplate,
   initialCampaigns,
@@ -17,19 +17,70 @@ const defaultAudienceFilter: CampaignAudienceFilterPreset = {
   query: "",
 };
 
+const validTabs: CampaignTab[] = ["analytics", "audience", "details", "workflow"];
+
+function parseCampaignRoute(): { campaignId: string | null; tab: CampaignTab } {
+  const rawHash = window.location.hash;
+  if (!rawHash.startsWith("#/campaigns/")) {
+    return { campaignId: null, tab: "analytics" };
+  }
+  const rest = rawHash.slice("#/campaigns/".length);
+  const parts = rest.split("/");
+  const campaignId = parts[0] && parts[0].length > 0 ? parts[0] : null;
+  const candidateTab = parts[1] as CampaignTab | undefined;
+  const tab: CampaignTab =
+    candidateTab && validTabs.includes(candidateTab) ? candidateTab : "analytics";
+  return { campaignId, tab };
+}
+
+function pushCampaignRoute(campaignId: string | null, tab: CampaignTab): void {
+  const target = campaignId
+    ? `#/campaigns/${campaignId}/${tab}`
+    : "#/campaigns";
+  if (window.location.hash !== target) {
+    window.history.pushState(null, "", target);
+  }
+}
+
 export function useCampaignsState() {
+  const initialRoute = parseCampaignRoute();
   const [campaigns, setCampaigns] = useState<CampaignItem[]>(initialCampaigns);
-  const [activeCampaignId, setActiveCampaignId] = useState<string | null>(null);
-  const [activeCampaignTab, setActiveCampaignTab] = useState<CampaignTab>("workflow");
+  const [activeCampaignId, setActiveCampaignId] = useState<string | null>(
+    initialRoute.campaignId,
+  );
+  const [activeCampaignTab, setActiveCampaignTabState] = useState<CampaignTab>(
+    initialRoute.tab,
+  );
   const [audienceFilter, setAudienceFilter] =
     useState<CampaignAudienceFilterPreset>(defaultAudienceFilter);
+
+  useEffect(() => {
+    function handlePopState(): void {
+      const parsed = parseCampaignRoute();
+      setActiveCampaignId(parsed.campaignId);
+      setActiveCampaignTabState(parsed.tab);
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   const activeCampaign =
     campaigns.find((item) => item.id === activeCampaignId) ?? null;
 
-  function openCampaign(campaignId: string, initialTab: CampaignTab = "workflow"): void {
+  function setActiveCampaignTab(tab: CampaignTab): void {
+    setActiveCampaignTabState(tab);
+    if (activeCampaignId) {
+      pushCampaignRoute(activeCampaignId, tab);
+    }
+  }
+
+  function openCampaign(
+    campaignId: string,
+    initialTab: CampaignTab = "workflow",
+  ): void {
     setActiveCampaignId(campaignId);
-    setActiveCampaignTab(initialTab);
+    setActiveCampaignTabState(initialTab);
+    pushCampaignRoute(campaignId, initialTab);
     if (initialTab !== "audience") {
       setAudienceFilter(defaultAudienceFilter);
     }
@@ -38,6 +89,7 @@ export function useCampaignsState() {
   function closeCampaign(): void {
     setActiveCampaignId(null);
     setAudienceFilter(defaultAudienceFilter);
+    pushCampaignRoute(null, "analytics");
   }
 
   function createCampaign(
@@ -85,9 +137,11 @@ export function useCampaignsState() {
       whatsappMetrics: [],
     };
 
+    const targetTab: CampaignTab = setupType === "Workflow" ? "workflow" : "details";
     setCampaigns((previous) => [created, ...previous]);
     setActiveCampaignId(created.id);
-    setActiveCampaignTab(setupType === "Workflow" ? "workflow" : "details");
+    setActiveCampaignTabState(targetTab);
+    pushCampaignRoute(created.id, targetTab);
     setAudienceFilter(defaultAudienceFilter);
   }
 
@@ -112,7 +166,7 @@ export function useCampaignsState() {
   function archiveCampaign(campaignId: string): void {
     setCampaigns((previous) => previous.filter((item) => item.id !== campaignId));
     if (activeCampaignId === campaignId) {
-      setActiveCampaignId(null);
+      closeCampaign();
     }
   }
 

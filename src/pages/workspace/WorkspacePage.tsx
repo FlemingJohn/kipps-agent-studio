@@ -6,6 +6,7 @@ import { CampaignAudienceView } from "./components/CampaignAudienceView/Campaign
 import { CampaignDetailsView } from "./components/CampaignDetailsView/CampaignDetailsView";
 import { CampaignListView } from "./components/CampaignListView/CampaignListView";
 import { CampaignShell } from "./components/CampaignShell/CampaignShell";
+import { CampaignSidebar } from "./components/CampaignSidebar/CampaignSidebar";
 import { CampaignWorkflowCanvas } from "./components/CampaignWorkflowCanvas/CampaignWorkflowCanvas";
 import { WorkspaceChatView } from "./components/WorkspaceChatView/WorkspaceChatView";
 import { WorkspaceSidebar } from "./components/WorkspaceSidebar/WorkspaceSidebar";
@@ -42,9 +43,8 @@ export function WorkspacePage({ userName, onSignOut }: WorkspacePageProps) {
     handleDismissOutput,
   } = useStudioWorkspace(openHelp);
 
-  const isEditorOpen =
-    activeEditorPipeline !== null ||
-    (mode === "campaigns" && campaignsState.activeCampaign !== null);
+  const isInsideCampaign = campaignsState.activeCampaign !== null;
+  const isEditorOpen = activeEditorPipeline !== null || isInsideCampaign;
 
   return (
     <WorkspaceLayout
@@ -53,27 +53,41 @@ export function WorkspacePage({ userName, onSignOut }: WorkspacePageProps) {
       onToggleHelp={toggleHelp}
       onCloseHelp={closeHelp}
       sidebar={
-        <WorkspaceSidebar
-          mode={mode}
-          activeNavId={activeNavId}
-          userName={userName}
-          isCollapsed={isSidebarCollapsed}
-          recentItems={recentItems}
-          onSwitchMode={(nextMode) => {
-            campaignsState.closeCampaign();
-            handleSwitchMode(nextMode);
-          }}
-          onSelectNav={(navId) => {
-            if (navId === "campaigns") {
+        isInsideCampaign && campaignsState.activeCampaign ? (
+          <CampaignSidebar
+            campaign={campaignsState.activeCampaign}
+            activeTab={campaignsState.activeCampaignTab}
+            userName={userName}
+            onBackToCampaigns={() => {
               campaignsState.closeCampaign();
-            }
-            handleSelectNav(navId);
-          }}
-          onSelectRecent={handleSelectRecent}
-          onToggleCollapse={handleToggleCollapse}
-          onTriggerSearch={handleTriggerSearch}
-          onSignOut={onSignOut}
-        />
+              handleSelectNav("campaigns");
+            }}
+            onSelectTab={campaignsState.setActiveCampaignTab}
+            onSignOut={onSignOut}
+          />
+        ) : (
+          <WorkspaceSidebar
+            mode={mode}
+            activeNavId={activeNavId}
+            userName={userName}
+            isCollapsed={isSidebarCollapsed}
+            recentItems={recentItems}
+            onSwitchMode={(nextMode) => {
+              campaignsState.closeCampaign();
+              handleSwitchMode(nextMode);
+            }}
+            onSelectNav={(navId) => {
+              if (navId === "campaigns") {
+                campaignsState.closeCampaign();
+              }
+              handleSelectNav(navId);
+            }}
+            onSelectRecent={handleSelectRecent}
+            onToggleCollapse={handleToggleCollapse}
+            onTriggerSearch={handleTriggerSearch}
+            onSignOut={onSignOut}
+          />
+        )
       }
     >
       {activeEditorPipeline ? (
@@ -83,59 +97,55 @@ export function WorkspacePage({ userName, onSignOut }: WorkspacePageProps) {
           onBackToTemplates={handleBackToTemplates}
           onSavePipeline={handleSavePipeline}
         />
+      ) : isInsideCampaign && campaignsState.activeCampaign ? (
+        <CampaignShell
+          campaign={campaignsState.activeCampaign}
+          activeTab={campaignsState.activeCampaignTab}
+          onToggleStatus={() =>
+            campaignsState.toggleCampaignStatus(
+              campaignsState.activeCampaign?.id ?? "",
+            )
+          }
+        >
+          {campaignsState.activeCampaignTab === "workflow" ? (
+            <CampaignWorkflowCanvas
+              key={campaignsState.activeCampaign.id}
+              initialNodes={campaignsState.activeCampaign.nodes}
+              onSaveNodes={(nextNodes) =>
+                campaignsState.saveCampaignNodes(
+                  campaignsState.activeCampaign?.id ?? "",
+                  nextNodes,
+                )
+              }
+            />
+          ) : campaignsState.activeCampaignTab === "audience" ? (
+            <CampaignAudienceView
+              campaign={campaignsState.activeCampaign}
+              initialFilter={campaignsState.audienceFilter}
+              onFilterChange={campaignsState.setAudienceFilter}
+            />
+          ) : campaignsState.activeCampaignTab === "analytics" ? (
+            <CampaignAnalyticsView
+              campaign={campaignsState.activeCampaign}
+              onInspectRuns={campaignsState.inspectFilteredRuns}
+            />
+          ) : (
+            <CampaignDetailsView
+              campaign={campaignsState.activeCampaign}
+              onEditWorkflow={() =>
+                campaignsState.setActiveCampaignTab("workflow")
+              }
+            />
+          )}
+        </CampaignShell>
       ) : mode === "campaigns" ? (
-        campaignsState.activeCampaign ? (
-          <CampaignShell
-            campaign={campaignsState.activeCampaign}
-            activeTab={campaignsState.activeCampaignTab}
-            onBackToList={campaignsState.closeCampaign}
-            onChangeTab={campaignsState.setActiveCampaignTab}
-            onToggleStatus={() =>
-              campaignsState.toggleCampaignStatus(
-                campaignsState.activeCampaign?.id ?? "",
-              )
-            }
-          >
-            {campaignsState.activeCampaignTab === "workflow" ? (
-              <CampaignWorkflowCanvas
-                key={campaignsState.activeCampaign.id}
-                initialNodes={campaignsState.activeCampaign.nodes}
-                onSaveNodes={(nextNodes) =>
-                  campaignsState.saveCampaignNodes(
-                    campaignsState.activeCampaign?.id ?? "",
-                    nextNodes,
-                  )
-                }
-              />
-            ) : campaignsState.activeCampaignTab === "audience" ? (
-              <CampaignAudienceView
-                campaign={campaignsState.activeCampaign}
-                initialFilter={campaignsState.audienceFilter}
-                onFilterChange={campaignsState.setAudienceFilter}
-              />
-            ) : campaignsState.activeCampaignTab === "analytics" ? (
-              <CampaignAnalyticsView
-                campaign={campaignsState.activeCampaign}
-                onInspectRuns={campaignsState.inspectFilteredRuns}
-              />
-            ) : (
-              <CampaignDetailsView
-                campaign={campaignsState.activeCampaign}
-                onEditWorkflow={() =>
-                  campaignsState.setActiveCampaignTab("workflow")
-                }
-              />
-            )}
-          </CampaignShell>
-        ) : (
-          <CampaignListView
-            campaigns={campaignsState.campaigns}
-            onOpenCampaign={campaignsState.openCampaign}
-            onCreateCampaign={campaignsState.createCampaign}
-            onDuplicateCampaign={campaignsState.duplicateCampaign}
-            onArchiveCampaign={campaignsState.archiveCampaign}
-          />
-        )
+        <CampaignListView
+          campaigns={campaignsState.campaigns}
+          onOpenCampaign={campaignsState.openCampaign}
+          onCreateCampaign={campaignsState.createCampaign}
+          onDuplicateCampaign={campaignsState.duplicateCampaign}
+          onArchiveCampaign={campaignsState.archiveCampaign}
+        />
       ) : mode === "chat" ? (
         <WorkspaceChatView
           promptValue={promptValue}
