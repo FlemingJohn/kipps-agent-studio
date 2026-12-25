@@ -6,6 +6,7 @@ import type {
 
 export const chatNavItems: SidebarNavItem[] = [
   { id: "new-chat", label: "New chat" },
+  { id: "campaigns", label: "Campaigns" },
   { id: "create-app", label: "Create application" },
   { id: "projects", label: "Projects" },
   { id: "integrations", label: "Integrations" },
@@ -15,8 +16,9 @@ export const chatNavItems: SidebarNavItem[] = [
 
 export const workflowNavItems: SidebarNavItem[] = [
   { id: "new-workflow", label: "New workflow" },
-  { id: "create-app", label: "Create application" },
+  { id: "campaigns", label: "Campaigns" },
   { id: "templates", label: "Workflow templates" },
+  { id: "create-app", label: "Create application" },
   { id: "projects", label: "Projects" },
   { id: "integrations", label: "Integrations" },
   { id: "agents", label: "Agents" },

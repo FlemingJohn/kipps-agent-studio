@@ -1,0 +1,95 @@
+.studio-table-card {
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-card-soft);
+  overflow: visible;
+}
+
+.studio-table-scroll {
+  overflow-x: auto;
+}
+
+.studio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.studio-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(248, 250, 252, 0.48);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.015);
+  white-space: nowrap;
+}
+
+.studio-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  vertical-align: middle;
+  color: rgba(248, 250, 252, 0.86);
+}
+
+.studio-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.studio-table-right {
+  text-align: right;
+}
+
+.studio-col-narrow {
+  width: 72px;
+}
+
+.studio-col-medium {
+  width: 150px;
+}
+
+.studio-col-wide {
+  min-width: 220px;
+}
+
+.studio-table-row {
+  transition: background-color 0.14s ease;
+}
+
+.studio-table-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.studio-table-row-clickable {
+  cursor: pointer;
+}
+
+.studio-table-row-selected {
+  background: rgba(196, 125, 255, 0.08);
+}
+
+.studio-table-row-selected:hover {
+  background: rgba(196, 125, 255, 0.11);
+}
+
+.studio-table-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: rgba(248, 250, 252, 0.48);
+}
+
+.studio-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 11.5px;
+  color: rgba(248, 250, 252, 0.48);
+}
+
+.studio-table-footer-note {
+  color: rgba(248, 250, 252, 0.38);
+}
